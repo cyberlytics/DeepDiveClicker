@@ -1,17 +1,17 @@
 \PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
 \documentclass[conference,a4paper,flushend]{cs-techrep}
 \pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
-
+\usepackage[backend=biber]{biblatex}
 % Class cs-techrep.cls loads biblatex / biber with predefined options
 \addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
-\addbibresource{webdev_commons.bib} % includes REST, React, Angular, Vue, Svelte, Docker, AWS-*, Socket.IO, and many more!
-\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
+%%\addbibresource{webdev_commons.bib} % includes REST, React, Angular, Vue, Svelte, Docker, AWS-*, Socket.IO, and many more!
+%%\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
 
 % ======================================================================
 % EDIT THESE:
 
-\cstechrepAuthorListTex{Sven Kilimann, Maximilian Harting, Daniel Martin Hartl, Johannes Georg Grosch, Mohammad Fadavi,\\ \orcidlink{0000-0002-5936-631X}}
-\cstechrepAuthorListBib{Sven Kilimann, Maximilian Harting, Daniel Martin Hartl, Johannes Georg Grosch, Mohammad Fadavi, Christoph P. Neumann}
+\cstechrepAuthorListTex{Sven Kilimann, Maximilian Harting, Daniel Hartl, Johannes Grosch, Mohammad Fadavi\\ \orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListBib{Sven Kilimann, Maximilian Harting, Daniel Hartl, Johannes Grosch, Mohammad Fadavi, Christoph P. Neumann}
 
 % Capitalization: https://capitalizemytitle.com/style/Chicago/
 \cstechrepTitleTex{The Deep Dive Clicker: Description of a clicking game}
@@ -109,13 +109,13 @@
 % A list of IEEE Computer Society appoved keywords can be obtained at
 % http://www.computer.org/mc/keywords/keywords.htm
 \begin{IEEEkeywords}
-template; lorem ipsum.
+browsergame; blazor; deepdiveclicker
 \end{IEEEkeywords}
 
-\section{Introduction \textbar{} Background and Motivation \textbar{} Mission Statement \textbar{} Elevator Pitch}
+\section{Introduction}
 
 This paper aims at highlighting some key points about the \emph{Deep Dive Clicker} web application, a game based on clicking-simulators. Clicking games function by providing clickable objects on the screen which grant an in-game currency that can be used to purchase  \emph{upgrades}. \\
-These upgrades result in the user getting more of said currency per click or even automatically incrementing it. This sense of progression typically leads to high enjoyment and the desire to regularly revisit the game over a longer period of time to maximize numbers within it. Because of the lower complexity of the controls, games like these are sometimes also referred to as \emph{idle games}. It is also important to note that the process of objects randomly appearing on a screen will be called \emph{spawning} from this point forward while those objects disappearing (for example through a click) will be called \emph{despawning}.\\ \par
+These upgrades result in the user getting more of said currency per click or even automatically incrementing it. This sense of progression typically leads to high enjoyment and the desire to regularly revisit the game over a longer period of time to maximize numbers within it. Because of the lower complexity of the controls, games like these are sometimes also referred to as \emph{idle games}. It is also important to note that the process of objects randomly appearing on a screen will be called \emph{spawning} from this point forward while those objects disappearing (for example through a click) will be called \emph{despawning}.\\\par
 
 
 The \emph{Deep Dive Clicker} is built on this fundamental concept; the player of the game is presented with a 2D side view of an ocean that can be scrolled up or down. Within this screen, fish will randomly spawn. Clicking on those fish will make them despawn but increase the user’s currency by a set amount. In accordance with the principle of idle games, this currency can be used to purchase upgrades like a fishing rod that will automatically add currency or a submarine that unlocks new areas.\\
@@ -123,10 +123,10 @@ The simple concept of a clicking-game is therefore expanded by the utilization o
 Some fish will also despawn after a while which adds an element of reaction time and required attention.
 
 \section{Related Work}
-There are two main applications that inspired the \emph{Deep Dive Clicker}, the \emph{Cookie Clicker} game and \emph{The Deep Sea} web application by Neal Agarwal. \par
+There are two main applications that inspired the \emph{Deep Dive Clicker}, the \emph{Cookie Clicker} game and \emph{The Deep Sea} web application by Neal Agarwal.\\\par
 
 
-Being one of the most popular depictions of its kind, the Cookie Clicker falls into the aforementioned category of idle game. After being founded in 2013 by French developer Julien Thiennot, it quickly rose in popularity, marking a turn in the popularity of clicker games and causing a massive sprout in subsequent games that took inspiration from it.\par
+Being one of the most popular depictions of its kind, the Cookie Clicker falls into the aforementioned category of idle game. After being founded in 2013 by French developer Julien Thiennot, it quickly rose in popularity, marking a turn in the popularity of clicker games and causing a massive sprout in subsequent games that took inspiration from it.\\\par
 The game works by presenting the player with a big cookie icon that, when clicked, increases the user’s cookie count. In accordance with clicking simulators, these cookies can be used to purchase various upgrades, including grandmas that will generate cookies automatically. \cite{cookieclickerinfo} \par
 
 The second source that the Deep Dive Clicker drew inspiration from is \emph{The Deep Sea} by Neal Agarwal, a developer that publishes short creative games on his website, Neal.fun. \emph{The Deep Sea} provides a scrollable site where the distance a user scrolled correlates with the depth of the ocean. During this, animals that live at specific depths will be shown - for example, at 270 meters a great white shark will be visible.
@@ -135,9 +135,9 @@ The second source that the Deep Dive Clicker drew inspiration from is \emph{The 
 
 
 
-\section{Technical Key Components \textbar{} Technology Stack \textbar{} Technical Outline}
-The framework chosen for this project is ASP.NET Core version 9. Its frontend is specified in ASP.NET Core Blazor, an open-source framework developed by Microsoft for the purpose of creating component-based web applications with HTML and CSS, using C\# as the scripting language. As all code in the front- and backend is written in .NET C\#, the project can benefit from the extensive libraries available in this framework.\par
-The application uses a PostgreSQL database for a scalable data model, which contains the player data for synchronizing multi-device usage.\par
+\section{Technology Stack}
+The framework chosen for this project is ASP.NET Core version 9. Its frontend is specified in ASP.NET Core Blazor, an open-source framework developed by Microsoft for the purpose of creating component-based web applications with HTML and CSS, using C\# as the scripting language. As all code in the front- and backend is written in .NET C\#, the project can benefit from the extensive libraries available in this framework.\\\par
+The application uses a PostgreSQL database for a scalable data model, which contains the player data for synchronizing multi-device usage.\\\par
 Visual Studio 2022 is used as the IDE, as it's optimized for development with .NET.
 
 % ======== References =========
