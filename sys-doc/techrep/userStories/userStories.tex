@@ -1,0 +1,83 @@
+\section{User Stories}
+
+\subsection{MUST}
+\subsubsection*{US1 Base Game Creation}~\par
+As a user, I want to play a game, in which I can click on fish. 
+\begin{enumerate}
+	\item Scroll down to see new fish
+	\item Fish react on click
+\end{enumerate}
+
+\subsubsection*{US2 Fish Generation}~\par
+As a user, I want fish to be spawned randomly, depending on my scrolldepth
+\begin{enumerate}
+	\item The fish's position should be randomized, but not out of reach
+	\item The fish should be spawned on scroll and after a certain time elapsed
+\end{enumerate}
+
+\subsubsection{US3 Game Progress Management (Save \& Load System)}~\par
+As a user, I want to save my game progress, manually or automaically in a file, so I do not lose my progression and can resume the game later exactly where I left off. 
+\begin{enumerate}
+	\item Save current state: currency, upgrades, depth
+	\item Load from  JSON file
+	\item Auto-save on interval or action
+\end{enumerate}
+
+\subsubsection*{US4 Web-Based Game Access}~\par
+As a user, I want to play the game through an online website in my browser, so I can start playing from any device with internet access without installing any software.
+\begin{enumerate}
+	\item No installation required
+	\item Cross-device compatibility
+	\item Browser-based deployment
+\end{enumerate}
+
+\subsubsection*{US5 Basic Game Logic (Without Currency)}~\par
+As a user, I want to fish fish by clicking on them on the screen as I scroll through the 2D Ocean.
+\begin{enumerate}
+	\item Random fish spawning based on scroll
+	\item Despawn fish on click
+	\item Continuous 2D ocean environment
+\end{enumerate}
+
+
+\subsection{SHOULD}
+\subsubsection*{US1 Advanced Game Logic (With Currency and Upgrades)}~\par
+As a user, I want to recieve a reward for clicking on a fish, so that I keep clicking them and progress to through the game.
+\begin{enumerate}
+	\item Click-to-earn currency
+	\item Purchase auto-generation upgrades
+	\item Unlock new ocean zones with currency
+\end{enumerate}
+
+\subsubsection*{US2 Admin Price Management}~\par
+As an admin, I want to test and modify the game in the game, so I can solve game's balance issues directly without modifying the codebase directly.
+\begin{enumerate}
+	\item Terminal-based price editing
+	\item Real-time update of upgrade costs
+	\item No code changes required
+\end{enumerate}
+
+\subsubsection*{US3 Optional Account System (Email/Database)}~\par
+As a user, I want to the option to create an account by using my email address and store my progress, so that I can access my game progress from any device.
+\begin{enumerate}
+	\item Email-based account creation
+	\item Cloud save/load via database
+\end{enumerate}
+
+
+\subsection{COULD}
+\subsubsection*{US1 Graphical Enhancements Based on Depth}~\par
+As a player, I want the visual appearance of fish to change depending on how deep I am in the ocean.
+\begin{enumerate}
+	\item Depth-based sprite variations
+	\item Visual theme shifts with depth
+	\item Dynamic lighting or tint effects
+\end{enumerate}
+
+\subsubsection*{US2 Developer Console}~\par
+As a developer, I want to access an internal developer console, so that I can test game logic, simulate currency changes, spawn fish, and debug issues during the development process efficiently.
+\begin{enumerate}
+	\item Spawn and despawn entities manually
+	\item Modify currency and upgrade states
+	\item View logs and game state data live
+\end{enumerate}

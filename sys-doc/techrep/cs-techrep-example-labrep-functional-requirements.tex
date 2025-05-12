@@ -1,0 +1,147 @@
+\PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
+\documentclass[conference,a4paper,flushend]{cs-techrep}
+\pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
+
+% Class cs-techrep.cls loads biblatex / biber with predefined options
+\addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
+\addbibresource{webdev_commons.bib} % includes REST, React, Angular, Vue, Svelte, Docker, AWS-*, Socket.IO, and many more!
+\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
+
+% ======================================================================
+% EDIT THESE:
+
+\cstechrepAuthorListTex{Sven Kilimann, Maximilian Harting, Daniel Martin Hartl, Johannes Georg Grosch, Mohammad Fadavi,\\ \orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListBib{Sven Kilimann, Maximilian Harting, Daniel Martin Hartl, Johannes Georg Grosch, Mohammad Fadavi, Christoph P. Neumann}
+
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepTitleTex{The Deep Dive Clicker: Description of a clicking game}
+ % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+
+\cstechrepDepartment{Department of Electrical Engineering, Media, and Computer Science}
+%\cstechrepDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Germany}
+%\cstechrepAddress{Amberg, Deutschland} % DE
+\cstechrepType{Concept Paper}
+%\cstechrepType{Konzeptpapier} % DE
+\cstechrepYear{2025}
+\cstechrepMonth{5}
+\cstechrepNumber{CL-CP-\cstechrepYear{}-42}
+\cstechrepLang{english}  % en-US
+%\cstechrepLang{ngerman} % DE
+
+% Special remark on babel/csquotes terminology in regard with US-vs-UK:
+% en-US  = [english]/[american]/[usenglish] (+ [canadian])
+% en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
+% For cs-techrep (like ACM), the recommended english variant is en-US!
+
+% DO NOT DELETE THIS:
+\filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
+\begin{filecontents*}[overwrite]{selfref.bib}
+    @TECHREPORT{selfref,
+        author = {|cstechrepAuthorListBib},
+        title  = {\cstechrepTitleBib},
+        institution = {\cstechrepInstitution, \cstechrepDepartment},
+        type   = {\cstechrepType},
+        number = {\cstechrepNumber},
+        year   = {|cstechrepYear},
+        month  = {|cstechrepMonth},
+        langid  = {|cstechrepLang},
+    }
+\end{filecontents*}
+
+% ======================================================================
+% EDIT THIS:
+
+\begin{filecontents}[overwrite]{embedded.bib}
+@online{cookieclickerinfo,
+    author = {{Roisin Kiberd}},
+    title = {Cookie Clicker, the Internet’s most pointlessly addictive game, is also its most subversive},
+    url = {https://web.archive.org/web/20181020050513/http://kernelmag.dailydot.com/issue-sections/staff-editorials/15694/cookie-clicker-capitalist-dystopia/},
+    year = {2018}
+}
+@online{ieee2018formattingrules,
+    author = {{IEEE}},
+    title = {Conference Template and Formatting Specifications},
+    url = {https://www.ieee.org/content/dam/ieee-org/ieee/web/org/conferences/Conference-template-A4.doc},
+    year = {2018}
+}
+
+\end{filecontents}
+
+\usepackage{fontawesome} % i.a., \faWarning{}
+\usepackage{relsize}     % i.a., \textsmaller{...}
+\usepackage{lipsum}      % for blindtext
+
+% For the types of users diagram (like an organigram / org chart)
+\usepackage[edges]{forest} % = pgf/TikZ-based package for drawing trees
+\usetikzlibrary{fit}
+
+% ======================================================================
+
+% Prevent a page break before an itemize list, because we will use them
+% for user stories / acceptance criteria:
+\makeatletter
+\@beginparpenalty=10000
+\makeatother
+
+% cf. https://ctan.org/pkg/acronym
+% Usage:
+% singular, within sentence       = \ac{gui}
+% singular, beginning of sentence = \Ac{gui}
+% plural, within sentence         = \acp{gui}
+% plural, beginning of sentence   = \Acp{gui}
+\begin{acronym}
+    \acro{gui}[GUI]{Graphical User Interface}
+    \acro{ide}[IDE]{Integrated Development Environment}
+\end{acronym}
+
+% https://www.silbentrennung24.de/
+% https://www.hyphenation24.com/
+\hyphenation{block-chain block-chains Ethe-re-um}
+
+\begin{document}
+\selectlanguage{\cstechrepLang}
+
+\maketitle
+
+% A list of IEEE Computer Society appoved keywords can be obtained at
+% http://www.computer.org/mc/keywords/keywords.htm
+\begin{IEEEkeywords}
+template; lorem ipsum.
+\end{IEEEkeywords}
+
+\section{Introduction \textbar{} Background and Motivation \textbar{} Mission Statement \textbar{} Elevator Pitch}
+
+This paper aims at highlighting some key points about the \emph{Deep Dive Clicker} web application, a game based on clicking-simulators. Clicking games function by providing clickable objects on the screen which grant an in-game currency that can be used to purchase  \emph{upgrades}. \\
+These upgrades result in the user getting more of said currency per click or even automatically incrementing it. This sense of progression typically leads to high enjoyment and the desire to regularly revisit the game over a longer period of time to maximize numbers within it. Because of the lower complexity of the controls, games like these are sometimes also referred to as \emph{idle games}. It is also important to note that the process of objects randomly appearing on a screen will be called \emph{spawning} from this point forward while those objects disappearing (for example through a click) will be called \emph{despawning}.\\ \par
+
+
+The \emph{Deep Dive Clicker} is built on this fundamental concept; the player of the game is presented with a 2D side view of an ocean that can be scrolled up or down. Within this screen, fish will randomly spawn. Clicking on those fish will make them despawn but increase the user’s currency by a set amount. In accordance with the principle of idle games, this currency can be used to purchase upgrades like a fishing rod that will automatically add currency or a submarine that unlocks new areas.\\
+The simple concept of a clicking-game is therefore expanded by the utilization of the scroll-bar, enhancing its creativity and the user's participation.
+Some fish will also despawn after a while which adds an element of reaction time and required attention.
+
+\section{Related Work}
+There are two main applications that inspired the \emph{Deep Dive Clicker}, the \emph{Cookie Clicker} game and \emph{The Deep Sea} web application by Neal Agarwal. \par
+
+
+Being one of the most popular depictions of its kind, the Cookie Clicker falls into the aforementioned category of idle game. After being founded in 2013 by French developer Julien Thiennot, it quickly rose in popularity, marking a turn in the popularity of clicker games and causing a massive sprout in subsequent games that took inspiration from it.\par
+The game works by presenting the player with a big cookie icon that, when clicked, increases the user’s cookie count. In accordance with clicking simulators, these cookies can be used to purchase various upgrades, including grandmas that will generate cookies automatically. \cite{cookieclickerinfo} \par
+
+The second source that the Deep Dive Clicker drew inspiration from is \emph{The Deep Sea} by Neal Agarwal, a developer that publishes short creative games on his website, Neal.fun. \emph{The Deep Sea} provides a scrollable site where the distance a user scrolled correlates with the depth of the ocean. During this, animals that live at specific depths will be shown - for example, at 270 meters a great white shark will be visible.
+
+\input{userStories/userStories}
+
+
+
+\section{Technical Key Components \textbar{} Technology Stack \textbar{} Technical Outline}
+The framework chosen for this project is ASP.NET Core version 9. Its frontend is specified in ASP.NET Core Blazor, an open-source framework developed by Microsoft for the purpose of creating component-based web applications with HTML and CSS, using C\# as the scripting language. As all code in the front- and backend is written in .NET C\#, the project can benefit from the extensive libraries available in this framework.\par
+The application uses a PostgreSQL database for a scalable data model, which contains the player data for synchronizing multi-device usage.\par
+Visual Studio 2022 is used as the IDE, as it's optimized for development with .NET.
+
+% ======== References =========
+\sloppy
+\printbibliography[notcategory=selfref]
+
+\end{document}
