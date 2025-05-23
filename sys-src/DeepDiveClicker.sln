@@ -1,11 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.13.35931.197 d17.13
+VisualStudioVersion = 17.13.35931.197
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepDiveClicker", "DeepDiveClicker\DeepDiveClicker\DeepDiveClicker.csproj", "{D02BE7F1-2C0E-4F83-9CFD-1BDC85F84854}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepDiveClicker.Client", "DeepDiveClicker\DeepDiveClicker.Client\DeepDiveClicker.Client.csproj", "{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Data", "Data\Data.csproj", "{985C4041-A40E-4A00-8824-561C2F68BF8C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{985C4041-A40E-4A00-8824-561C2F68BF8C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{985C4041-A40E-4A00-8824-561C2F68BF8C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{985C4041-A40E-4A00-8824-561C2F68BF8C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{985C4041-A40E-4A00-8824-561C2F68BF8C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
