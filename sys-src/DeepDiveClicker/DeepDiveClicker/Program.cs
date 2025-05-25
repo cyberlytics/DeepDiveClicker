@@ -1,11 +1,13 @@
-using DeepDiveClicker.Client.Pages;
+using Data;
 using DeepDiveClicker.Components;
+using Microsoft.EntityFrameworkCore;
+using SWP.Server.Classes;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveWebAssemblyComponents();
+builder.Services.AddRazorComponents().AddInteractiveWebAssemblyComponents();
+builder.Services.AddDbContext<DataContext>(o => o.UseLazyLoadingProxies().UseNpgsql(AppSettings.DatabaseConnectionString));
 
 var app = builder.Build();
 
