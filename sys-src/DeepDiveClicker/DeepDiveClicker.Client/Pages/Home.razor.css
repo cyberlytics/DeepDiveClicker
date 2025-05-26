@@ -1,5 +1,0 @@
-﻿.ocean {
-    height: 500vh;
-    background: linear-gradient( to bottom, #b3e5fc 0%, #6bbff6 20%, #3490dc 40%, #00629b 60%, #003e66 80%, #00263a 100% );
-    transition: background 0.3s ease-out;
-}

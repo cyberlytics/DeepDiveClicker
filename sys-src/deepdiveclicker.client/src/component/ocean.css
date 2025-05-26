@@ -1,0 +1,7 @@
+.ocean {
+    width: 100vw;
+    height: 3000px; /* Taller than visible screen */
+    background: linear-gradient(to bottom, #00bfff, #00008b); /* Light blue to dark blue */
+    overflow: hidden; /* Hide scrollbars */
+    position: relative;
+}
