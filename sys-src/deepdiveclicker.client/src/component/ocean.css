@@ -1,7 +1,26 @@
 .ocean {
     width: 100vw;
-    height: 3000px; /* Taller than visible screen */
-    background: linear-gradient(to bottom, #00bfff, #00008b); /* Light blue to dark blue */
-    overflow: hidden; /* Hide scrollbars */
+    overflow: hidden;
     position: relative;
+}
+
+@keyframes bubbleFloat {
+    from {
+        transform: translateY(0);
+        opacity: 0.8;
+    }
+
+    to {
+        transform: translateY(-120vh);
+        opacity: 0;
+    }
+}
+
+.bubble {
+    position: absolute;
+    bottom: -80px;
+    pointer-events: none;
+    animation-name: bubbleFloat;
+    animation-timing-function: linear;
+    animation-iteration-count: 1;
 }
