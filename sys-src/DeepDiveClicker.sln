@@ -1,13 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.13.35931.197
+VisualStudioVersion = 17.14.36121.58
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepDiveClicker", "DeepDiveClicker\DeepDiveClicker\DeepDiveClicker.csproj", "{D02BE7F1-2C0E-4F83-9CFD-1BDC85F84854}"
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "deepdiveclicker.client", "deepdiveclicker.client\deepdiveclicker.client.esproj", "{85829E58-20AA-1CF4-F5BB-1BE918F1B778}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepDiveClicker.Client", "DeepDiveClicker\DeepDiveClicker.Client\DeepDiveClicker.Client.csproj", "{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepDiveClicker.Server", "DeepDiveClicker.Server\DeepDiveClicker.Server.csproj", "{8F95B0D7-520D-47A7-A872-487AF24E2544}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Data", "Data\Data.csproj", "{985C4041-A40E-4A00-8824-561C2F68BF8C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Data", "Data\Data.csproj", "{AE8E2E54-CA0B-F6F5-0102-F79722AD1421}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,23 +15,25 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{D02BE7F1-2C0E-4F83-9CFD-1BDC85F84854}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D02BE7F1-2C0E-4F83-9CFD-1BDC85F84854}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D02BE7F1-2C0E-4F83-9CFD-1BDC85F84854}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D02BE7F1-2C0E-4F83-9CFD-1BDC85F84854}.Release|Any CPU.Build.0 = Release|Any CPU
-		{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{54A35193-C20F-44D2-BB78-3BCCF6A2DFA6}.Release|Any CPU.Build.0 = Release|Any CPU
-		{985C4041-A40E-4A00-8824-561C2F68BF8C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{985C4041-A40E-4A00-8824-561C2F68BF8C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{985C4041-A40E-4A00-8824-561C2F68BF8C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{985C4041-A40E-4A00-8824-561C2F68BF8C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{85829E58-20AA-1CF4-F5BB-1BE918F1B778}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{85829E58-20AA-1CF4-F5BB-1BE918F1B778}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{85829E58-20AA-1CF4-F5BB-1BE918F1B778}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{85829E58-20AA-1CF4-F5BB-1BE918F1B778}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{85829E58-20AA-1CF4-F5BB-1BE918F1B778}.Release|Any CPU.Build.0 = Release|Any CPU
+		{85829E58-20AA-1CF4-F5BB-1BE918F1B778}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{8F95B0D7-520D-47A7-A872-487AF24E2544}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F95B0D7-520D-47A7-A872-487AF24E2544}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F95B0D7-520D-47A7-A872-487AF24E2544}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F95B0D7-520D-47A7-A872-487AF24E2544}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AE8E2E54-CA0B-F6F5-0102-F79722AD1421}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AE8E2E54-CA0B-F6F5-0102-F79722AD1421}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AE8E2E54-CA0B-F6F5-0102-F79722AD1421}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AE8E2E54-CA0B-F6F5-0102-F79722AD1421}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {CF97D064-FED7-4547-9B22-B2CC9A56D6A6}
+		SolutionGuid = {CADF4E4A-F8B3-4C29-9F72-EB36EE40BB69}
 	EndGlobalSection
 EndGlobal
