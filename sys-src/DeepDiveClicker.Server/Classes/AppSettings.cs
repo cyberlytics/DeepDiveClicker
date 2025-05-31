@@ -1,4 +1,4 @@
-﻿namespace SWP.Server.Classes;
+﻿namespace DeepDiveClicker.Server.Classes;
 
 using Microsoft.Extensions.Configuration;
 
