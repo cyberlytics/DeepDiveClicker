@@ -1,5 +1,10 @@
-﻿namespace DeepDiveClicker.Server.Services.Interfaces;
+﻿using DeepDiveClicker.Server.Classes.Containers;
 
-public class IAuthenticatiorService
+namespace DeepDiveClicker.Server.Services.Interfaces;
+
+public interface IAuthenticatorService
 {
+    string Encrypt(string password);
+
+    bool Validate(LoginContainer login);
 }
