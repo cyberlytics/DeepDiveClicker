@@ -2,6 +2,11 @@
 
 using DeepDiveClicker.Server.Services.Interfaces;
 
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
 public class TokenProviderService : ITokenProviderService
 {
     private readonly IConfiguration _configuration;
@@ -13,7 +18,7 @@ public class TokenProviderService : ITokenProviderService
     public string GenerateToken(string username)
     {
         var jwtSettings = _configuration.GetSection("Jwt");
-        var claims = new[];
+        var claims = new[]
         {
             new Claim(ClaimTypes.Name, username),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())

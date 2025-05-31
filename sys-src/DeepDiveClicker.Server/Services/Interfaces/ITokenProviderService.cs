@@ -2,4 +2,5 @@
 
 public interface ITokenProviderService
 {
+    public string GenerateToken(string username);
 }

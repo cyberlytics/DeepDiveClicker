@@ -16,7 +16,14 @@ public class AuthenticationController(IAuthenticatorService authService, ITokenP
     [HttpPost]
     public IActionResult Login([FromBody] LoginContainer content)
     {
-        throw new NotImplementedException();
+        if (authService.Validate(content))
+        {
+            return Ok(new { Token = tokenService.GenerateToken(content.Username) });
+        }
+        else
+        {
+            return StatusCode(StatusCodes.Status401Unauthorized);
+        }
     }
 
     [HttpPost("Create")]
