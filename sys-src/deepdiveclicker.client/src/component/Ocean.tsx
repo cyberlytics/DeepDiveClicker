@@ -19,7 +19,7 @@ interface Bubble {
     img: string;
 }
 
-export default function Ocean({children}) {
+export default function Ocean({children}: React.PropsWithChildren<{}>) {
     const [depth, setDepth] = useState<number>(1);
     const [bubbles, setBubbles] = useState<Bubble[]>([]);
     const idRef = useRef(0);
