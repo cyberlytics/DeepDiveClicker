@@ -1,9 +1,11 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, use } from 'react';
 import './App.css';
 import Ocean from './component/Ocean';
 import Fish from './component/Fish';
 import type { FishType } from './type/Fish';
 import { FishSpawner } from './service/fishSpawner';
+
+
 
 interface SpawnedFish {
     id: number;
@@ -22,6 +24,46 @@ function App() {
     const [lastSpawnTime, setLastSpawnTime] = useState(0);
     const [oceanHeight] = useState(4000); // Total ocean depth
     const [recentCatch, setRecentCatch] = useState<FishType | null>(null);
+    const[shopOpen,setShopOpen] = useState(false);
+    const [upgrades, setUpgrades] = useState([
+        {
+            id: 'GoldMultiplier',
+            name: 'Gold Multiplikator',
+            level: 0,
+            baseCost: 100,
+        },
+        {
+            id: 'Lifespan',
+            name: 'Erscheindauer',
+            level: 0,
+            baseCost: 100,
+        },
+        {
+            id: 'Upgrade 3',
+            name: 'Upgrade 3',
+            level: 0,
+            baseCost: 100,
+        },
+        {
+            id: 'Upgrade 4',
+            name: 'Upgrade 4',
+            level: 0,
+            baseCost: 100,
+        },
+        {
+            id: 'Upgrade 5',
+            name: 'Upgrade 5',
+            level: 0,
+            baseCost: 100,
+        },
+        {
+            id: 'Upgrade 6',
+            name: 'Upgrade 6',
+            level: 0,
+            baseCost: 100,
+        },
+
+    ]);
 
     // Handle scroll events
     useEffect(() => {
@@ -66,7 +108,9 @@ function App() {
                     setLastSpawnTime(currentTime);
 
                     // Auto-remove fish after its lifespan
-                    const lifespan = FishSpawner.getFishLifespan(fishType);
+                    const lifespanUpgrade = upgrades.find(u => u.id === 'Lifespan')
+                    const lsmultiplier = lifespanUpgrade ? lifespanUpgrade.level +1 : 1;
+                    const lifespan = FishSpawner.getFishLifespan(fishType) * lsmultiplier;
                     setTimeout(() => {
                         setFish(prev => prev.filter(f => f.id !== newFish.id));
                     }, lifespan);
@@ -80,15 +124,38 @@ function App() {
     // Handle fish click
     const handleFishClick = useCallback((fishId: number, fishType: FishType) => {
         setFish(prev => prev.filter(f => f.id !== fishId));
-        setScore(prev => prev + fishType.score);
+        const goldUpgrade = upgrades.find(u => u.id === 'GoldMultiplier')
+        const multiplier = goldUpgrade ? goldUpgrade.level +1 : 1;
+        setScore(prev => prev + fishType.score * multiplier );
 
         // Show recent catch (only for valuable fish)
         if (fishType.score >= 50) {
             setRecentCatch(fishType);
             setTimeout(() => setRecentCatch(null), 2000);
         }
-    }, []);
+    }, [upgrades]);
+    const buyUpgrade = (id: string, amount: number) => {
+        setUpgrades(prevUpgrades  => { const nUpgrades = [ ... prevUpgrades]; 
+            const index =nUpgrades.findIndex(upg => upg.id === id);
+            if ( index === -1) return prevUpgrades;
+            const upgrade = nUpgrades[index];
+            let totalCost = 0;
+            if (amount > 4) { 
+                totalCost += upgrade.baseCost * Math.pow(1.5, upgrade.level) *7.59375 / 2 ; 
+            }
+            if (amount <=4) {
+                totalCost += upgrade.baseCost * Math.pow(1.5, upgrade.level) /2;
+            }
+            if (score < totalCost +1  ) return prevUpgrades;
 
+            nUpgrades[index] = {
+                ...upgrade, level:upgrade.level + amount,
+            };
+
+            setScore(prevScore => Math.floor(prevScore - totalCost ));
+            return nUpgrades;
+        });
+    }; 
     // Get current zone info
     const currentZone = FishSpawner.getCurrentZoneName(scrollY);
     const rarityInfo = FishSpawner.getRarityInfo(scrollY, window.innerHeight);
@@ -96,6 +163,77 @@ function App() {
     return (
         <div>
             {/* Fixed UI overlay */}
+            <button onClick={() => setShopOpen(!shopOpen)} style={{
+                position: 'fixed',
+                top: '20px',
+                right: '40px',
+                zIndex: 1000,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                color: 'white',
+                textShadow: '2px 2px 6px rgba(0,0,0,1)',
+                background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
+                backdropFilter: 'blur(8px)',
+                padding: '12px 16px',
+                borderRadius: '12px',
+                border: '1px solid rgba(255,255,255,0.2)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+
+            }}>
+                {shopOpen ? 'Close Shop' : 'Open Shop'}
+            </button>
+            {shopOpen && (
+                <div style={{
+                    position:'fixed',
+                    top: '80px',
+                    right: '20px',
+                    width:'400px',
+                    height: '400px',
+                    overflowY: 'auto',
+                    zIndex: 1100,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    color: 'white',
+                    textShadow: '2px 2px 6px rgba(0,0,0,1)',
+                    background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
+                    backdropFilter: 'blur(8px)',
+                    padding: '12px 16px',
+                    borderRadius: '12px',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+                }}>
+                    <h1>Shop</h1>
+                    {upgrades.map((upgrade) => (
+                    <div key={upgrade.id} style ={{
+                    padding: '12px 16px',
+                    borderRadius: '12px',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
+
+                    }}
+                >
+                    <div style={{ fontWeight :'bold',fontSize: '18px'}}>{upgrade.name}</div>
+                    <div style={{ fontWeight :'bold',fontSize: '18px'}}>Level : {upgrade.level} </div>
+                    <button onClick={() => buyUpgrade(upgrade.id,1)} style ={{
+                        padding: '6px 10px',
+                        borderRadius: '6px',
+                        cursor:'pointer' 
+                    }}
+                    > Kaufe 1 </button>
+                    <span>Kosten : {Math.round(upgrade.baseCost *Math.pow(1.5, upgrade.level))} </span>
+                    <button onClick={() => buyUpgrade(upgrade.id,5)} style ={{
+                        padding: '6px 10px',
+                        borderRadius: '6px',
+                        cursor:'pointer' 
+                    }}
+                    > Kaufe 5 </button>
+                    <span>Kosten : {Math.round(upgrade.baseCost *Math.pow(1.5, upgrade.level)*7.59375)} </span>
+                </div>
+            ))}
+            </div>
+            )}
             <div style={{
                 position: 'fixed',
                 top: '20px',
@@ -106,13 +244,13 @@ function App() {
                 gap: '8px',
                 color: 'white',
                 textShadow: '2px 2px 6px rgba(0,0,0,1)',
-                pointerEvents: 'none',
+                pointerEvents: 'auto',
                 background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
                 backdropFilter: 'blur(8px)',
                 padding: '12px 16px',
                 borderRadius: '12px',
                 border: '1px solid rgba(255,255,255,0.2)',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
+                boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
             }}>
                 <div style={{
                     fontSize: '24px',
@@ -131,7 +269,7 @@ function App() {
                     🌊 {currentZone}
                 </div>
             </div>
-
+            
             {/* Recent catch notification */}
             {recentCatch && (
                 <div style={{
@@ -145,7 +283,7 @@ function App() {
                     fontSize: '28px',
                     fontWeight: 'bold',
                     textShadow: '3px 3px 6px rgba(0,0,0,0.9)',
-                    pointerEvents: 'none',
+                    pointerEvents: 'auto',
                     animation: 'fadeInOut 2s ease-in-out'
                 }}>
                     🎣 {recentCatch.name} +{recentCatch.score}
@@ -164,7 +302,7 @@ function App() {
                     fontSize: '16px',
                     textAlign: 'center',
                     textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
-                    pointerEvents: 'none',
+                    pointerEvents: 'auto',
                     background: 'rgba(0,0,0,0.3)',
                     padding: '10px 20px',
                     borderRadius: '10px'
