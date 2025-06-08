@@ -15,6 +15,7 @@ interface SpawnedFish {
     spawnTime: number;
 }
 
+const PIXELS_PER_METER = 3;
 function App() {
     const [fish, setFish] = useState<SpawnedFish[]>([]);
     const [score, setScore] = useState(0);
@@ -92,6 +93,7 @@ function App() {
     // Get current zone info
     const currentZone = FishSpawner.getCurrentZoneName(scrollY);
     const rarityInfo = FishSpawner.getRarityInfo(scrollY, window.innerHeight);
+    const depthMeters = Math.floor(scrollY / PIXELS_PER_METER);
 
     return (
         <div>
@@ -123,7 +125,7 @@ function App() {
                 <div style={{
                     fontSize: '18px',
                 }}>
-                    📍 {Math.round(scrollY)}m
+                    📍 {depthMeters}m
                 </div>
                 <div style={{
                     fontSize: '18px',
