@@ -96,8 +96,8 @@ namespace Data.Migrations
                     b.Property<bool>("HasAdminRights")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("Money")
-                        .HasColumnType("integer");
+                    b.Property<long>("Money")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Password")
                         .HasColumnType("text");

@@ -13,20 +13,20 @@ using System.Net;
 public class UserController(DataContext context) : Controller
 {
     [HttpGet]
-    public UserContainer GetUser(String user)
+    public ActionResult<UserContainer> GetUser(string user)
     {
         User? existingUser = context.Users.FirstOrDefault(info => info.Name == user);
 
         if (existingUser is null)
         {
-            return null;
+            return NotFound("User not found."); 
         }
 
-        return new UserContainer(existingUser.Name, existingUser.Email);
+        return Ok(new UserContainer(existingUser.Email));
     }
 
     [HttpPut]
-    public IActionResult UpdateUser(String user, String newUsername, String newEmail)
+    public IActionResult UpdateUser(string user, UserContainer changedElement)
     {
         User? existingUser = context.Users.FirstOrDefault(info => info.Name == user);
 
@@ -35,8 +35,7 @@ public class UserController(DataContext context) : Controller
             return this.StatusCode(StatusCodes.Status404NotFound);
         }
 
-        existingUser.Email = newEmail;
-        existingUser.Name = newUsername;
+        existingUser.Email = changedElement.Email;
 
         context.SaveChanges();
 
@@ -44,7 +43,7 @@ public class UserController(DataContext context) : Controller
     }
 
     [HttpDelete]
-    public IActionResult DeleteUser(String user)
+    public IActionResult DeleteUser(string user)
     {
         User? existingUser = context.Users.FirstOrDefault(info => info.Name == user);
 
@@ -54,6 +53,8 @@ public class UserController(DataContext context) : Controller
         }
 
         context.Users.Remove(existingUser);
+
+        context.SaveChanges();
 
         return this.StatusCode((int)HttpStatusCode.OK);
     }
