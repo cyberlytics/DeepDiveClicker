@@ -140,8 +140,7 @@ function App() {
                     left: '50%',
                     transform: 'translate(-50%, -50%)',
                     zIndex: 1001,
-                    color: recentCatch.rarity === 'legendary' ? '#ffd700' :
-                        recentCatch.rarity === 'rare' ? '#0066ff' : '#00ff00',
+                    color: '#ffd700',
                     fontSize: '28px',
                     fontWeight: 'bold',
                     textShadow: '3px 3px 6px rgba(0,0,0,0.9)',
