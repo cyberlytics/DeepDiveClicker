@@ -53,7 +53,7 @@ function App() {
                     );
 
                     const newFish: SpawnedFish = {
-                        id: currentTime + Math.random(), // More unique ID
+                        id: currentTime + Math.random(),
                         left: position.left,
                         top: position.top,
                         width: position.width,

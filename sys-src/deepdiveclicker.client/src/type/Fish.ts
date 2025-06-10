@@ -30,7 +30,7 @@ export const GLOBAL_FISH: Record<string, FishType> = {
         image: '/images/1.png',
         score: 1,
         spawnRate: 10,
-        size: { width: 50, height: 40 }, // Increased from 25x20
+        size: { width: 50, height: 40 },
         rarity: 'common',
         spawnType: 'global'
     },
@@ -40,7 +40,7 @@ export const GLOBAL_FISH: Record<string, FishType> = {
         image: '/images/2.png',
         score: 1,
         spawnRate: 10,
-        size: { width: 45, height: 35 }, // Increased from 15x15
+        size: { width: 45, height: 35 },
         rarity: 'common',
         spawnType: 'global'
     },
@@ -50,7 +50,7 @@ export const GLOBAL_FISH: Record<string, FishType> = {
         image: '/images/3.png',
         score: 2,
         spawnRate: 8,
-        size: { width: 55, height: 40 }, // Increased from 20x15
+        size: { width: 55, height: 40 },
         rarity: 'common',
         spawnType: 'global'
     }
@@ -65,7 +65,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/4.png',
         score: 15,
         spawnRate: 6,
-        size: { width: 60, height: 45 }, // Increased from 40x30
+        size: { width: 60, height: 45 },
         rarity: 'common',
         spawnType: 'depth-specific'
     },
@@ -75,7 +75,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/5.png',
         score: 35,
         spawnRate: 4,
-        size: { width: 80, height: 55 }, // Increased from 60x40
+        size: { width: 80, height: 55 },
         rarity: 'uncommon',
         spawnType: 'depth-specific'
     },
@@ -85,7 +85,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/6.png',
         score: 100,
         spawnRate: 1,
-        size: { width: 100, height: 65 }, // Increased from 80x50
+        size: { width: 100, height: 65 },
         rarity: 'rare',
         spawnType: 'depth-specific',
         fastDisappear: true
@@ -98,7 +98,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/7.png',
         score: 150,
         spawnRate: 2,
-        size: { width: 130, height: 75 }, // Increased from 120x60
+        size: { width: 130, height: 75 },
         rarity: 'rare',
         spawnType: 'depth-specific',
         fastDisappear: true
@@ -109,7 +109,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/8.png',
         score: 75,
         spawnRate: 3,
-        size: { width: 110, height: 50 }, // Increased from 100x35
+        size: { width: 110, height: 50 },
         rarity: 'uncommon',
         spawnType: 'depth-specific'
     },
@@ -119,7 +119,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/9.png',
         score: 50,
         spawnRate: 4,
-        size: { width: 85, height: 95 }, // Increased from 70x80
+        size: { width: 85, height: 95 },
         rarity: 'uncommon',
         spawnType: 'depth-specific'
     },
@@ -129,7 +129,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/10.png',
         score: 200,
         spawnRate: 0.8,
-        size: { width: 105, height: 75 }, // Increased from 90x60
+        size: { width: 105, height: 75 },
         rarity: 'rare',
         spawnType: 'depth-specific',
         fastDisappear: true
@@ -142,7 +142,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/11.png',
         score: 300,
         spawnRate: 1.5,
-        size: { width: 95, height: 75 }, // Increased from 80x60
+        size: { width: 95, height: 75 },
         rarity: 'rare',
         spawnType: 'depth-specific'
     },
@@ -163,7 +163,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/2.png',
         score: 250,
         spawnRate: 1,
-        size: { width: 70, height: 55 }, // Increased from 50x40
+        size: { width: 70, height: 55 },
         rarity: 'rare',
         spawnType: 'depth-specific',
         fastDisappear: true
@@ -176,7 +176,7 @@ export const DEPTH_SPECIFIC_FISH: Record<string, FishType> = {
         image: '/images/3.png',
         score: 400,
         spawnRate: 1,
-        size: { width: 105, height: 85 }, // Increased from 90x70
+        size: { width: 105, height: 85 },
         rarity: 'rare',
         spawnType: 'depth-specific'
     },
