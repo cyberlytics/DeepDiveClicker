@@ -1,9 +1,6 @@
 // Import jest-dom matchers - this adds custom matchers like toBeInTheDocument
 import '@testing-library/jest-dom';
 
-// Extend Jest matchers with jest-dom
-import { expect } from '@jest/globals';
-
 // Mock browser APIs that your game uses
 Object.defineProperty(window, 'scrollY', {
   writable: true,

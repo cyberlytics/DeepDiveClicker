@@ -38,7 +38,6 @@ export default function Ocean({ children }: React.PropsWithChildren<{}>) {
         const scrollY = window.scrollY;
         const oceanTop = rect.top + scrollY;
 
-        const visibleTop = scrollY;
         const visibleBottom = scrollY + window.innerHeight;
 
         const insideBottom = Math.min(rect.height, visibleBottom - oceanTop);
