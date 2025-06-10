@@ -19,14 +19,21 @@ describe('Ocean component', () => {
         expect(screen.getByTestId('child')).toBeInTheDocument();
     });
 
-    it('applies correct height when depth is set to 5', () => {
+    it.each([
+        [1, '2000px'],
+        [2, '4000px'],
+        [3, '6000px'],
+        [4, '8000px'],
+        [5, '10000px'],
+    ])('applies correct height when depth is set to %i', (depth, expectedHeight) => {
         render(<Ocean />);
         act(() => {
-            window.setOceanDepth(5);
+            window.setOceanDepth(depth);
         });
         const oceanDiv = document.querySelector('.ocean') as HTMLElement;
-        expect(oceanDiv).toHaveStyle({ height: '10000px' });
+        expect(oceanDiv).toHaveStyle({ height: expectedHeight });
     });
+
 
     it('clamps depth above 5 to 5', () => {
         render(<Ocean />);
@@ -37,35 +44,31 @@ describe('Ocean component', () => {
         expect(oceanDiv).toHaveStyle({ height: '10000px' });
     });
 
-    it('exposes getOceanDepth returning current depth', () => {
+    it.each([1, 2, 3, 4, 5])('getOceanDepth returns %i after setOceanDepth(%i)', (depth) => {
         render(<Ocean />);
         act(() => {
-            window.setOceanDepth(3);
+            window.setOceanDepth(depth);
         });
-        expect(window.getOceanDepth()).toBe(3);
+        expect(window.getOceanDepth()).toBe(depth);
     });
 
+
     it('starts interval to generate bubbles and clears it on unmount', () => {
-        // Provide a deterministic interval id so we can assert clearInterval
         (global.setInterval as jest.Mock).mockReturnValue(123);
 
         const { unmount } = render(<Ocean />);
 
-        // The component should set up an interval every 800 ms
         expect(setInterval).toHaveBeenCalledWith(expect.any(Function), 800);
 
-        // Run the stored callback once to simulate 1 tick
         const intervalCallback = (setInterval as jest.Mock).mock.calls[0][0] as () => void;
         act(() => {
             intervalCallback();
         });
 
-        // After one tick, one bubble should be in the DOM
         expect(document.querySelectorAll('.bubble').length).toBe(1);
 
         unmount();
 
-        // Make sure the cleanup was done
         expect(clearInterval).toHaveBeenCalledWith(123);
     });
 });
