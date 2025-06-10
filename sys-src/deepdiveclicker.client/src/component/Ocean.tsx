@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './ocean.css';
 
 declare global {
@@ -17,29 +17,46 @@ interface Bubble {
     size: number;
     duration: number;
     img: string;
+    top: number;
 }
 
-export default function Ocean({children}: React.PropsWithChildren<{}>) {
+export default function Ocean({ children }: React.PropsWithChildren<{}>) {
     const [depth, setDepth] = useState<number>(1);
     const [bubbles, setBubbles] = useState<Bubble[]>([]);
     const idRef = useRef(0);
+    const oceanRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         window.setOceanDepth = (d: number) => setDepth(Math.max(1, d));
         window.getOceanDepth = () => depth;
     }, [depth]);
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            const id = idRef.current++;
-            const left = Math.random() * 100;
-            const size = 20 + Math.random() * 40;
-            const duration = 5 + Math.random() * 5;
-            const img = bubbleImages[Math.floor(Math.random() * bubbleImages.length)];
-            setBubbles(b => [...b, { id, left, size, duration, img }]);
-        }, 800);
-        return () => clearInterval(interval);
+    const spawnBubble = useCallback(() => {
+        if (!oceanRef.current) return;
+
+        const rect = oceanRef.current.getBoundingClientRect();
+        const scrollY = window.scrollY;
+        const oceanTop = rect.top + scrollY;
+
+        const visibleTop = scrollY;
+        const visibleBottom = scrollY + window.innerHeight;
+
+        const insideBottom = Math.min(rect.height, visibleBottom - oceanTop);
+        const top = insideBottom - 40;
+
+        const id = idRef.current++;
+        const left = Math.random() * 100;
+        const size = 20 + Math.random() * 40;
+        const duration = 5 + Math.random() * 5;
+        const img = bubbleImages[Math.floor(Math.random() * bubbleImages.length)];
+
+        setBubbles(b => [...b, { id, left, size, duration, img, top }]);
     }, []);
+
+    useEffect(() => {
+        const interval = setInterval(spawnBubble, 800);
+        return () => clearInterval(interval);
+    }, [spawnBubble]);
 
     const handleEnd = (id: number) =>
         setBubbles(b => b.filter(x => x.id !== id));
@@ -54,7 +71,7 @@ export default function Ocean({children}: React.PropsWithChildren<{}>) {
     };
 
     return (
-        <div className="ocean" style={style}>
+        <div className="ocean" style={style} ref={oceanRef}>
             {bubbles.map(b => (
                 <img
                     key={b.id}
@@ -65,11 +82,12 @@ export default function Ocean({children}: React.PropsWithChildren<{}>) {
                         width: `${b.size}px`,
                         height: `${b.size}px`,
                         animationDuration: `${b.duration}s`,
+                        top: `${b.top}px`,
                     }}
                     onAnimationEnd={() => handleEnd(b.id)}
                 />
             ))}
-            {children }
+            {children}
         </div>
     );
 }
