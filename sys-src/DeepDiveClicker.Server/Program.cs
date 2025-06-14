@@ -16,6 +16,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<DataContext>(o => o.UseLazyLoadingProxies().UseNpgsql(AppSettings.DatabaseConnectionString));
 builder.Services.AddScoped<IAuthenticatorService, AuthenticatorService>();
 builder.Services.AddScoped<ITokenProviderService, TokenProviderService>();
+builder.Services.AddScoped<IEMailService, EMailService>();
 
 var app = builder.Build();
 

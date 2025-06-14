@@ -34,4 +34,24 @@ internal static class AppSettings
     /// </summary>
     internal static string DatabaseConnectionString
         => $"Host={DatabaseServer};Database={DatabaseName};Username={DatabaseUser};Password={DatabasePassword}";
+
+    /// <summary>
+    /// Gets the url to the database server.
+    /// </summary>
+    internal static string? SmtpServer => config.GetSection("Smtp")["Server"];
+
+    /// <summary>
+    /// Gets the smpt port.
+    /// </summary>
+    internal static int SmtpPort => int.Parse(config.GetSection("Smtp")["Port"] ?? "587");
+
+    /// <summary>
+    /// Gets the email adress to use as sender.
+    /// </summary>
+    internal static string? MailAdress => config.GetSection("Smtp")["MailAdress"];
+
+    /// <summary>
+    /// Gets the password for the email adress.
+    /// </summary>
+    internal static string? MailPassword => config.GetSection("Smtp")["Password"];
 }
