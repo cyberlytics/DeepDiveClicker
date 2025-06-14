@@ -11,8 +11,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Data.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20250526125809_add entitis")]
-    partial class addentitis
+    [Migration("20250609143229_increaseMoneyRange")]
+    partial class increaseMoneyRange
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -99,8 +99,8 @@ namespace Data.Migrations
                     b.Property<bool>("HasAdminRights")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("Money")
-                        .HasColumnType("integer");
+                    b.Property<long>("Money")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Password")
                         .HasColumnType("text");

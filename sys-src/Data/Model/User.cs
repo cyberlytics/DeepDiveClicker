@@ -28,7 +28,7 @@ public class User
     /// <summary>
     /// Gets or sets the currently owned money of the user.
     /// </summary>
-    public int Money { get; set; }
+    public long Money { get; set; }
 
     /// <summary>
     /// Gets or sets the admin rights of the user. 
