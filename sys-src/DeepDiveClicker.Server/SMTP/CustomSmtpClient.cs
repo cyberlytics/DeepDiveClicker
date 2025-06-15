@@ -19,14 +19,14 @@ public class CustomSmtpClient : SmtpClient
         : base(server, port)
     {
         Credentials = new NetworkCredential(mailAdress, password);
-        MailAdress = mailAdress;
+        MailAdress = new (mailAdress, "DeepDiveClicker Info");
         EnableSsl = true;
     }
 
     /// <summary>
     /// Gets or sets the mailadress used by this client.
     /// </summary>
-    private string MailAdress { get; set; }
+    private MailAddress MailAdress { get; set; }
 
     /// <summary>
     /// Sends an email.
@@ -41,7 +41,7 @@ public class CustomSmtpClient : SmtpClient
     {
         MailMessage message = new()
         {
-            From = new(MailAdress),
+            From = MailAdress,
             Body = body,
             Subject = subject,
         };
@@ -49,6 +49,31 @@ public class CustomSmtpClient : SmtpClient
         cc?.ForEach(x => message.CC.Add(new(x)));
         bcc?.ForEach(x => message.Bcc.Add(new(x)));
 
-        Send(message);
+        this.Send(message);
+    }
+
+    /// <summary>
+    /// Sends an email.
+    /// </summary>
+    /// <param name="subject">The subject of the mail.</param>
+    /// <param name="htmlBody">The html content of the mail.</param>
+    /// <param name="to">A list containing the adresses to send the mails to as main recipients.</param>
+    /// <param name="cc">A list containing the adresses to send the mails to as CC.</param>
+    /// <param name="bcc">A list containing the adresses to send the mails to as BCC.</param>
+    /// <returns>Whether the sending was successfull.</returns>
+    public void SendHtml(string subject, string htmlBody, List<string>? to = null, List<string>? cc = null, List<string>? bcc = null)
+    {
+        MailMessage message = new()
+        {
+            From = MailAdress,
+            Body = htmlBody,
+            IsBodyHtml = true,
+            Subject = subject,
+        };
+        to?.ForEach(x => message.To.Add(new(x)));
+        cc?.ForEach(x => message.CC.Add(new(x)));
+        bcc?.ForEach(x => message.Bcc.Add(new(x)));
+
+        this.Send(message);
     }
 }

@@ -25,8 +25,4 @@
     </ProjectReference>
   </ItemGroup>
 
-  <ItemGroup>
-    <None Include="SMTP\SMTP.csproj" />
-  </ItemGroup>
-
 </Project>

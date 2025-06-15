@@ -21,6 +21,12 @@ public class User
     public string Email { get; set; }
 
     /// <summary>
+    /// Gets or sets pending email verification token.
+    /// </summary>
+    [JsonIgnore]
+    public string? EmailVerificationToken { get; set; }
+
+    /// <summary>
     /// Gets or sets the password of the user.
     /// </summary>
     public string Password { get; set; }
