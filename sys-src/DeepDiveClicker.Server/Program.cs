@@ -4,12 +4,13 @@ using DeepDiveClicker.Server.Classes;
 using DeepDiveClicker.Server.Services;
 using DeepDiveClicker.Server.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())); ;
 
 builder.Services.AddCors(opt =>
 {
@@ -39,9 +40,10 @@ using (var scope = app.Services.CreateScope())
     if (!context.Items.Any())
     {
         context.Items.AddRange(
-            new Item { Name = "Gold Multiplikator", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 12 },
-            new Item { Name = "Erscheindauer", Price = 150, Picture = [], AdditionalDepth = 0, PassiveIncome = 0 },
-            new Item { Name = "Automatisches Netz", Price = 2000, Picture = [], PassiveIncome = 5 }
+            new Item { Name = "Angel", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 1 },
+            new Item { Name = "U-Boot Easy", Price = 1, Picture = [], AdditionalDepth = 1, PassiveIncome = 0 },
+            new Item { Name = "U-Boot", Price = 1, Picture = [], AdditionalDepth = 2, PassiveIncome = 0 }
+
         );
         context.SaveChanges();
     }

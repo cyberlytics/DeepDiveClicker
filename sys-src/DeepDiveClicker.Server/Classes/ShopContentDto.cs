@@ -1,0 +1,10 @@
+﻿
+using Data.Model;
+
+namespace DeepDiveClicker.Server.Classes;
+public class ShopContentDto
+{
+    public IEnumerable<Item> AvailableItems { get; set; } = [];
+    public IEnumerable<Item> PurchasedItems { get; set; } = [];
+}
+

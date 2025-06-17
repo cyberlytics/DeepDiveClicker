@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import './App.css';
 import Ocean from './component/Ocean';
 import Fish from './component/Fish';
@@ -15,35 +15,41 @@ interface SpawnedFish {
     spawnTime: number;
 }
 
-// Typdefinition für die Items, die vom Backend kommen
 interface ShopItem {
     name: string;
     price: number;
-    level: number; // Annahme: Das Backend liefert das Level mit, damit die UI es anzeigen kann
+    passiveIncome: number;
+    additionalDepth: number;
+}
+
+interface ShopContent {
+    availableItems: ShopItem[];
+    purchasedItems: ShopItem[];
 }
 
 const PIXELS_PER_METER = 3;
-
 function App() {
     const [fish, setFish] = useState<SpawnedFish[]>([]);
-    const [score, setScore] = useState(0); 
+    const [score, setScore] = useState(0);
     const [scrollY, setScrollY] = useState(0);
     const [lastSpawnTime, setLastSpawnTime] = useState(0);
-    const [oceanHeight] = useState(4000);
     const [recentCatch, setRecentCatch] = useState<FishType | null>(null);
     const [shopOpen, setShopOpen] = useState(false);
     const username = 'Sven';
 
-    const [shopItems, setShopItems] = useState<ShopItem[]>([]);
+    const [shopContent, setShopContent] = useState<ShopContent>({ availableItems: [], purchasedItems: [] });
+    const [activeShopTab, setActiveShopTab] = useState<'available' | 'purchased'>('available');
+
+    const totalPassiveIncome = useMemo(() => {
+        return shopContent.purchasedItems.reduce((sum, item) => sum + item.passiveIncome, 0);
+    }, [shopContent.purchasedItems]);
 
     const fetchShopData = useCallback(async () => {
         try {
             const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}`);
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-            const data: ShopItem[] = await response.json();
-            setShopItems(data);
+            if (!response.ok) throw new Error('Network response was not ok');
+            const data: ShopContent = await response.json();
+            setShopContent(data);
         } catch (error) {
             console.error("Failed to fetch shop items:", error);
         }
@@ -54,92 +60,81 @@ function App() {
     }, [fetchShopData]);
 
     useEffect(() => {
-        const handleScroll = () => {
-            setScrollY(window.scrollY);
-        };
+        if (totalPassiveIncome === 0) {
+            return;
+        }
+
+        const incomeInterval = setInterval(() => {
+            setScore(prevScore => prevScore + totalPassiveIncome);
+        }, 1000);
+
+        return () => clearInterval(incomeInterval);
+    }, [totalPassiveIncome]);
+
+
+    useEffect(() => {
+        const handleScroll = () => setScrollY(window.scrollY);
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     useEffect(() => {
         const spawnInterval = setInterval(() => {
-            const currentTime = Date.now();
-            const viewportHeight = window.innerHeight;
-            const viewportWidth = window.innerWidth;
-
-            // Check if we should spawn a fish
-            if (FishSpawner.shouldSpawnFish(scrollY, viewportHeight, lastSpawnTime, currentTime)) {
-                const fishType = FishSpawner.selectFishType(scrollY, viewportHeight);
-
-                if (fishType) {
-                    const position = FishSpawner.generateFishPosition(
-                        scrollY,
-                        viewportHeight,
-                        viewportWidth,
-                        fishType
-                    );
-
-                    const newFish: SpawnedFish = {
-                        id: currentTime + Math.random(),
-                        left: position.left,
-                        top: position.top,
-                        width: position.width,
-                        height: position.height,
-                        fishType: fishType,
-                        spawnTime: currentTime
-                    };
-
-                    setFish(prev => [...prev, newFish]);
-                    setLastSpawnTime(currentTime);
-
-                    // Auto-remove fish after its lifespan
-                    const lsmultiplier = 2;
-                    const lifespan = FishSpawner.getFishLifespan(fishType) * lsmultiplier;
-                    setTimeout(() => {
-                        setFish(prev => prev.filter(f => f.id !== newFish.id));
-                    }, lifespan);
-                }
+            const now = Date.now();
+            const vh = window.innerHeight;
+            const vw = window.innerWidth;
+            if (FishSpawner.shouldSpawnFish(scrollY, vh, lastSpawnTime, now)) {
+                const type = FishSpawner.selectFishType(scrollY, vh);
+                if (!type) return;
+                const pos = FishSpawner.generateFishPosition(scrollY, vh, vw, type);
+                const newFish: SpawnedFish = {
+                    id: now + Math.random(),
+                    left: pos.left,
+                    top: pos.top,
+                    width: pos.width,
+                    height: pos.height,
+                    fishType: type,
+                    spawnTime: now
+                };
+                setFish(prev => [...prev, newFish]);
+                setLastSpawnTime(now);
+                const lifespan = FishSpawner.getFishLifespan(type) * 2;
+                setTimeout(() => {
+                    setFish(prev => prev.filter(f => f.id !== newFish.id));
+                }, lifespan);
             }
-        }, 100); // Check every 100ms for smoother spawning
-
+        }, 100);
         return () => clearInterval(spawnInterval);
     }, [scrollY, lastSpawnTime]);
-
 
     const handleFishClick = useCallback((fishId: number, fishType: FishType) => {
         setFish(prev => prev.filter(f => f.id !== fishId));
         setScore(prev => prev + fishType.score);
-
         if (fishType.score >= 50) {
             setRecentCatch(fishType);
             setTimeout(() => setRecentCatch(null), 2000);
         }
-    }, [shopItems]);
+    }, []);
 
     const buyShopItem = async (itemName: string, itemPrice: number) => {
         if (score < itemPrice) {
             alert("Nicht genügend Geld!");
             return;
         }
-
         try {
-            const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}&itemname=${encodeURIComponent(itemName)}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-
+            const response = await fetch(
+                `https://localhost:7297/Shop?username=${encodeURIComponent(username)}&itemname=${encodeURIComponent(itemName)}`,
+                { method: 'POST', headers: { 'Content-Type': 'application/json' } }
+            );
             if (response.ok) {
-                setScore(prevScore => prevScore - itemPrice);
-                // Nach dem Kauf die Shop-Daten neu laden, um z.B. aktualisierte Preise/Level zu erhalten
+                setScore(prev => prev - itemPrice);
+                setActiveShopTab('available');
                 await fetchShopData();
             } else {
                 const errorText = await response.text();
                 alert(`Kauf fehlgeschlagen: ${errorText}`);
             }
-        } catch (error) {
-            console.error("Error buying item:", error);
+        } catch {
             alert("Ein Fehler ist aufgetreten. Bitte versuche es erneut.");
         }
     };
@@ -150,108 +145,112 @@ function App() {
     return (
         <div>
             <button onClick={() => setShopOpen(!shopOpen)} style={{
-                position: 'fixed',
-                top: '20px',
-                right: '40px',
-                zIndex: 1000,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-                color: 'white',
-                textShadow: '2px 2px 6px rgba(0,0,0,1)',
+                position: 'fixed', top: 20, right: 40, zIndex: 1000,
+                color: 'white', textShadow: '2px 2px 6px rgba(0,0,0,1)',
                 background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
-                backdropFilter: 'blur(8px)',
-                padding: '12px 16px',
-                borderRadius: '12px',
-                border: '1px solid rgba(255,255,255,0.2)',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+                backdropFilter: 'blur(8px)', padding: '12px 16px',
+                borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
             }}>
                 {shopOpen ? 'Close Shop' : 'Open Shop'}
             </button>
+
             {shopOpen && (
                 <div style={{
-                    position: 'fixed',
-                    top: '80px',
-                    right: '20px',
-                    width: '400px',
-                    height: '400px',
-                    overflowY: 'auto',
-                    zIndex: 1100,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                    color: 'white',
-                    textShadow: '2px 2px 6px rgba(0,0,0,1)',
+                    position: 'fixed', top: 80, right: 20, width: 400,
+                    zIndex: 1100, color: 'white',
                     background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
-                    backdropFilter: 'blur(8px)',
-                    padding: '12px 16px',
-                    borderRadius: '12px',
-                    border: '1px solid rgba(255,255,255,0.2)',
+                    backdropFilter: 'blur(8px)', padding: '12px 16px',
+                    borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)',
                     boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+                    display: 'flex', flexDirection: 'column'
                 }}>
                     <h1>Shop</h1>
-                    {shopItems.map((item) => (
-                        <div key={item.name} style={{
-                            padding: '12px 16px',
-                            borderRadius: '12px',
-                            border: '1px solid rgba(255,255,255,0.2)',
-                            background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
-                        }}>
-                            <div style={{ fontWeight: 'bold', fontSize: '18px' }}>{item.name}</div>
-                            <div style={{ fontWeight: 'bold', fontSize: '18px' }}>Level: {item.level}</div>
-                            <button onClick={() => buyShopItem(item.name, item.price)} style={{
-                                padding: '6px 10px',
-                                borderRadius: '6px',
-                                cursor: 'pointer',
-                                marginTop: '8px'
+                    <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.2)', marginBottom: '10px' }}>
+                        <button
+                            onClick={() => setActiveShopTab('available')}
+                            style={{
+                                flex: 1, padding: '10px', background: activeShopTab === 'available' ? 'rgba(255,255,255,0.2)' : 'none',
+                                border: 'none', color: 'white', cursor: 'pointer', fontSize: '16px'
                             }}>
-                                Kaufe für {item.price}
-                            </button>
-                        </div>
-                    ))}
+                            Verfügbar ({shopContent.availableItems.length})
+                        </button>
+                        <button
+                            onClick={() => setActiveShopTab('purchased')}
+                            style={{
+                                flex: 1, padding: '10px', background: activeShopTab === 'purchased' ? 'rgba(255,255,255,0.2)' : 'none',
+                                border: 'none', color: 'white', cursor: 'pointer', fontSize: '16px'
+                            }}>
+                            Gekauft ({shopContent.purchasedItems.length})
+                        </button>
+                    </div>
+
+                    <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '350px' }}>
+                        {activeShopTab === 'available' && shopContent.availableItems.map(item => (
+                            <div key={item.name} style={{
+                                padding: '12px 16px',
+                                borderRadius: '12px',
+                                border: '1px solid rgba(255,255,255,0.2)',
+                                background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))'
+                            }}>
+                                <div style={{ fontWeight: 'bold', fontSize: 18 }}>
+                                    {item.name}
+                                </div>
+                                <div>
+                                    Passive: {item.passiveIncome} • Depth: {item.additionalDepth}m
+                                </div>
+                                <button onClick={() => buyShopItem(item.name, item.price)} style={{
+                                    padding: '6px 10px',
+                                    borderRadius: '6px',
+                                    cursor: 'pointer',
+                                    marginTop: '8px'
+                                }}>
+                                    Kaufe für {item.price}
+                                </button>
+                            </div>
+                        ))}
+
+                        {activeShopTab === 'purchased' && shopContent.purchasedItems.map(item => (
+                            <div key={item.name} style={{
+                                padding: '12px 16px',
+                                borderRadius: '12px',
+                                border: '1px solid rgba(0,255,100,0.4)',
+                                background: 'linear-gradient(135deg, rgba(0,30,10,0.7), rgba(0,20,5,0.5))',
+                                opacity: 0.8
+                            }}>
+                                <div style={{ fontWeight: 'bold', fontSize: 18 }}>{item.name}</div>
+                                <div>Passive: {item.passiveIncome} • Depth: {item.additionalDepth}m</div>
+                                <div style={{ marginTop: '8px', color: '#90ee90', fontWeight: 'bold' }}>✓ Gekauft</div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
+
             <div style={{
-                position: 'fixed',
-                top: '20px',
-                left: '20px',
-                zIndex: 1000,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-                color: 'white',
-                textShadow: '2px 2px 6px rgba(0,0,0,1)',
-                pointerEvents: 'auto',
-                background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
-                backdropFilter: 'blur(8px)',
-                padding: '12px 16px',
-                borderRadius: '12px',
-                border: '1px solid rgba(255,255,255,0.2)',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+                position: 'fixed', top: 20, left: 20, zIndex: 1000,
+                display: 'flex', flexDirection: 'column', gap: 8,
+                color: 'white', textShadow: '2px 2px 6px rgba(0,0,0,1)',
+                backdropFilter: 'blur(8px)', padding: '12px 16px',
+                borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
             }}>
-                <div style={{ fontSize: '24px', fontWeight: 'bold' }}>
-                    💰 {score.toLocaleString()}
-                </div>
-                <div style={{ fontSize: '18px' }}>
-                    📍 {depthMeters}m
-                </div>
-                <div style={{ fontSize: '18px' }}>
-                    🌊 {currentZone}
-                </div>
+                <div style={{ fontSize: 24, fontWeight: 'bold' }}>💰 {score.toLocaleString()}</div>
+                <div style={{ fontSize: 18 }}>📍 {depthMeters}m</div>
+                <div style={{ fontSize: 18 }}>🌊 {currentZone}</div>
+                                {totalPassiveIncome > 0 && (
+                    <div style={{ fontSize: 16, color: '#a0e0ff' }}>
+                        +{totalPassiveIncome.toLocaleString()}/s
+                    </div>
+                )}
             </div>
 
             {recentCatch && (
                 <div style={{
-                    position: 'fixed',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    zIndex: 1001,
-                    color: '#ffd700',
-                    fontSize: '28px',
-                    fontWeight: 'bold',
+                    position: 'fixed', top: '50%', left: '50%',
+                    transform: 'translate(-50%, -50%)', zIndex: 1001,
+                    color: '#ffd700', fontSize: 28, fontWeight: 'bold',
                     textShadow: '3px 3px 6px rgba(0,0,0,0.9)',
-                    pointerEvents: 'auto',
                     animation: 'fadeInOut 2s ease-in-out'
                 }}>
                     🎣 {recentCatch.name} +{recentCatch.score}
@@ -260,40 +259,32 @@ function App() {
 
             {score === 0 && (
                 <div style={{
-                    position: 'fixed',
-                    bottom: '20px',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    zIndex: 1000,
-                    color: 'white',
-                    fontSize: '16px',
-                    textAlign: 'center',
+                    position: 'fixed', bottom: 20, left: '50%',
+                    transform: 'translateX(-50%)', zIndex: 1000,
+                    color: 'white', fontSize: 16, textAlign: 'center',
                     textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
-                    pointerEvents: 'auto',
-                    background: 'rgba(0,0,0,0.3)',
-                    padding: '10px 20px',
+                    background: 'rgba(0,0,0,0.3)', padding: '10px 20px',
                     borderRadius: '10px'
                 }}>
                     🌊 Scroll down to explore deeper waters! Click fish to catch them! 🐟
                     <br />
-                    <span style={{ fontSize: '14px', opacity: 0.8 }}>
+                    <span style={{ fontSize: 14, opacity: 0.8 }}>
                         Deeper = Rarer fish but they disappear faster!
                     </span>
                 </div>
             )}
 
-            <style>
-                {`
+            <style>{`
                 @keyframes fadeInOut {
-                    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
-                    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
-                    80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-                    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+                  80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
                 }
-                `}
-            </style>
+            `}</style>
+
             <Ocean>
-                {fish.map((f) => (
+                {fish.map(f => (
                     <Fish
                         key={f.id}
                         id={f.id}

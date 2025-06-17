@@ -10,16 +10,16 @@ using Microsoft.AspNetCore.Mvc;
 public class ShopController(DataContext context) : ControllerBase
 {
     [HttpGet]
-    public IEnumerable<Item> GetShopContent(string username)
+    public ActionResult<ShopContentDto> GetShopContent(string username)
     {
         User? user = context.Users.FirstOrDefault(x => x.Name == username);
         if (user is null)
         {
             this.NotFound("User not found");
-            return [];
+            return this.NotFound(new { message = "User not found" });
         }
 
-        return ShopBuilder.BuildShop(context, user!);
+        return ShopBuilder.BuildShopContent(context, user!);
     }
 
     [HttpPost]
@@ -33,6 +33,9 @@ public class ShopController(DataContext context) : ControllerBase
 
         if (user.Money < item.Price)
             return this.Unauthorized("Insufficient funds");
+
+        if (user.Items.Contains(item))
+            return this.BadRequest("Item already owned");
 
         user.Money -= item.Price;
         user.Items.Add(item);
