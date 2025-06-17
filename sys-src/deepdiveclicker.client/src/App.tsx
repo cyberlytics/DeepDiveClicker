@@ -1,11 +1,9 @@
-import { useEffect, useState, useCallback, use } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import './App.css';
 import Ocean from './component/Ocean';
 import Fish from './component/Fish';
 import type { FishType } from './type/Fish';
 import { FishSpawner } from './service/fishSpawner';
-
-
 
 interface SpawnedFish {
     id: number;
@@ -17,84 +15,62 @@ interface SpawnedFish {
     spawnTime: number;
 }
 
+// Typdefinition für die Items, die vom Backend kommen
+interface ShopItem {
+    name: string;
+    price: number;
+    level: number; // Annahme: Das Backend liefert das Level mit, damit die UI es anzeigen kann
+}
+
 const PIXELS_PER_METER = 3;
+
 function App() {
     const [fish, setFish] = useState<SpawnedFish[]>([]);
-    const [score, setScore] = useState(0);
+    const [score, setScore] = useState(0); 
     const [scrollY, setScrollY] = useState(0);
     const [lastSpawnTime, setLastSpawnTime] = useState(0);
-    const [oceanHeight] = useState(4000); // Total ocean depth
+    const [oceanHeight] = useState(4000);
     const [recentCatch, setRecentCatch] = useState<FishType | null>(null);
-    const[shopOpen,setShopOpen] = useState(false);
-    const [upgrades, setUpgrades] = useState([
-        {
-            id: 'GoldMultiplier',
-            name: 'Gold Multiplikator',
-            level: 0,
-            baseCost: 100,
-        },
-        {
-            id: 'Lifespan',
-            name: 'Erscheindauer',
-            level: 0,
-            baseCost: 100,
-        },
-        {
-            id: 'Upgrade 3',
-            name: 'Upgrade 3',
-            level: 0,
-            baseCost: 100,
-        },
-        {
-            id: 'Upgrade 4',
-            name: 'Upgrade 4',
-            level: 0,
-            baseCost: 100,
-        },
-        {
-            id: 'Upgrade 5',
-            name: 'Upgrade 5',
-            level: 0,
-            baseCost: 100,
-        },
-        {
-            id: 'Upgrade 6',
-            name: 'Upgrade 6',
-            level: 0,
-            baseCost: 100,
-        },
+    const [shopOpen, setShopOpen] = useState(false);
+    const username = 'Sven';
 
-    ]);
+    const [shopItems, setShopItems] = useState<ShopItem[]>([]);
 
-    // Handle scroll events
+    const fetchShopData = useCallback(async () => {
+        try {
+            const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}`);
+            if (response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            const data: ShopItem[] = await response.json();
+            setShopItems(data);
+        } catch (error) {
+            console.error("Failed to fetch shop items:", error);
+        }
+    }, [username]);
+
+    useEffect(() => {
+        fetchShopData();
+    }, [fetchShopData]);
+
     useEffect(() => {
         const handleScroll = () => {
             setScrollY(window.scrollY);
         };
-
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    // Fish spawning system
     useEffect(() => {
         const spawnInterval = setInterval(() => {
             const currentTime = Date.now();
             const viewportHeight = window.innerHeight;
             const viewportWidth = window.innerWidth;
 
-            // Check if we should spawn a fish
             if (FishSpawner.shouldSpawnFish(scrollY, viewportHeight, lastSpawnTime, currentTime)) {
                 const fishType = FishSpawner.selectFishType(scrollY, viewportHeight);
-
                 if (fishType) {
-                    const position = FishSpawner.generateFishPosition(
-                        scrollY,
-                        viewportHeight,
-                        viewportWidth,
-                        fishType
-                    );
-
+                    const position = FishSpawner.generateFishPosition(scrollY, viewportHeight, viewportWidth, fishType);
                     const newFish: SpawnedFish = {
                         id: currentTime + Math.random(),
                         left: position.left,
@@ -104,67 +80,68 @@ function App() {
                         fishType: fishType,
                         spawnTime: currentTime
                     };
-
                     setFish(prev => [...prev, newFish]);
                     setLastSpawnTime(currentTime);
 
-                    // Auto-remove fish after its lifespan
-                    const lifespanUpgrade = upgrades.find(u => u.id === 'Lifespan')
-                    const lsmultiplier = lifespanUpgrade ? lifespanUpgrade.level +1 : 1;
+                    const lifespanUpgrade = shopItems.find(item => item.name === 'Erscheindauer');
+                    const lsmultiplier = lifespanUpgrade ? lifespanUpgrade.level + 1 : 1;
                     const lifespan = FishSpawner.getFishLifespan(fishType) * lsmultiplier;
                     setTimeout(() => {
                         setFish(prev => prev.filter(f => f.id !== newFish.id));
                     }, lifespan);
                 }
             }
-        }, 100); // Check every 100ms for smoother spawning
+        }, 100);
 
         return () => clearInterval(spawnInterval);
-    }, [scrollY, lastSpawnTime]);
+    }, [scrollY, lastSpawnTime, shopItems]);
 
-    // Handle fish click
     const handleFishClick = useCallback((fishId: number, fishType: FishType) => {
         setFish(prev => prev.filter(f => f.id !== fishId));
-        const goldUpgrade = upgrades.find(u => u.id === 'GoldMultiplier')
-        const multiplier = goldUpgrade ? goldUpgrade.level +1 : 1;
-        setScore(prev => prev + fishType.score * multiplier );
 
-        // Show recent catch (only for valuable fish)
+        const goldUpgrade = shopItems.find(item => item.name === 'Gold Multiplikator');
+        const multiplier = goldUpgrade ? goldUpgrade.level + 1 : 1;
+        setScore(prev => prev + fishType.score * multiplier);
+
         if (fishType.score >= 50) {
             setRecentCatch(fishType);
             setTimeout(() => setRecentCatch(null), 2000);
         }
-    }, [upgrades]);
-    const buyUpgrade = (id: string, amount: number) => {
-        setUpgrades(prevUpgrades  => { const nUpgrades = [ ... prevUpgrades]; 
-            const index =nUpgrades.findIndex(upg => upg.id === id);
-            if ( index === -1) return prevUpgrades;
-            const upgrade = nUpgrades[index];
-            let totalCost = 0;
-            if (amount > 4) { 
-                totalCost += upgrade.baseCost * Math.pow(1.5, upgrade.level) *7.59375 / 2 ; 
-            }
-            if (amount <=4) {
-                totalCost += upgrade.baseCost * Math.pow(1.5, upgrade.level) /2;
-            }
-            if (score < totalCost +1  ) return prevUpgrades;
+    }, [shopItems]);
 
-            nUpgrades[index] = {
-                ...upgrade, level:upgrade.level + amount,
-            };
+    const buyShopItem = async (itemName: string, itemPrice: number) => {
+        if (score < itemPrice) {
+            alert("Nicht genügend Geld!");
+            return;
+        }
 
-            setScore(prevScore => Math.floor(prevScore - totalCost ));
-            return nUpgrades;
-        });
-    }; 
-    // Get current zone info
+        try {
+            const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}&itemname=${encodeURIComponent(itemName)}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (response.ok) {
+                setScore(prevScore => prevScore - itemPrice);
+                // Nach dem Kauf die Shop-Daten neu laden, um z.B. aktualisierte Preise/Level zu erhalten
+                await fetchShopData();
+            } else {
+                const errorText = await response.text();
+                alert(`Kauf fehlgeschlagen: ${errorText}`);
+            }
+        } catch (error) {
+            console.error("Error buying item:", error);
+            alert("Ein Fehler ist aufgetreten. Bitte versuche es erneut.");
+        }
+    };
+
     const currentZone = FishSpawner.getCurrentZoneName(scrollY);
-    const rarityInfo = FishSpawner.getRarityInfo(scrollY, window.innerHeight);
     const depthMeters = Math.floor(scrollY / PIXELS_PER_METER);
 
     return (
         <div>
-            {/* Fixed UI overlay */}
             <button onClick={() => setShopOpen(!shopOpen)} style={{
                 position: 'fixed',
                 top: '20px',
@@ -181,16 +158,15 @@ function App() {
                 borderRadius: '12px',
                 border: '1px solid rgba(255,255,255,0.2)',
                 boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-
             }}>
                 {shopOpen ? 'Close Shop' : 'Open Shop'}
             </button>
             {shopOpen && (
                 <div style={{
-                    position:'fixed',
+                    position: 'fixed',
                     top: '80px',
                     right: '20px',
-                    width:'400px',
+                    width: '400px',
                     height: '400px',
                     overflowY: 'auto',
                     zIndex: 1100,
@@ -207,34 +183,26 @@ function App() {
                     boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
                 }}>
                     <h1>Shop</h1>
-                    {upgrades.map((upgrade) => (
-                    <div key={upgrade.id} style ={{
-                    padding: '12px 16px',
-                    borderRadius: '12px',
-                    border: '1px solid rgba(255,255,255,0.2)',
-                    background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
-
-                    }}
-                >
-                    <div style={{ fontWeight :'bold',fontSize: '18px'}}>{upgrade.name}</div>
-                    <div style={{ fontWeight :'bold',fontSize: '18px'}}>Level : {upgrade.level} </div>
-                    <button onClick={() => buyUpgrade(upgrade.id,1)} style ={{
-                        padding: '6px 10px',
-                        borderRadius: '6px',
-                        cursor:'pointer' 
-                    }}
-                    > Kaufe 1 </button>
-                    <span>Kosten : {Math.round(upgrade.baseCost *Math.pow(1.5, upgrade.level))} </span>
-                    <button onClick={() => buyUpgrade(upgrade.id,5)} style ={{
-                        padding: '6px 10px',
-                        borderRadius: '6px',
-                        cursor:'pointer' 
-                    }}
-                    > Kaufe 5 </button>
-                    <span>Kosten : {Math.round(upgrade.baseCost *Math.pow(1.5, upgrade.level)*7.59375)} </span>
+                    {shopItems.map((item) => (
+                        <div key={item.name} style={{
+                            padding: '12px 16px',
+                            borderRadius: '12px',
+                            border: '1px solid rgba(255,255,255,0.2)',
+                            background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
+                        }}>
+                            <div style={{ fontWeight: 'bold', fontSize: '18px' }}>{item.name}</div>
+                            <div style={{ fontWeight: 'bold', fontSize: '18px' }}>Level: {item.level}</div>
+                            <button onClick={() => buyShopItem(item.name, item.price)} style={{
+                                padding: '6px 10px',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                marginTop: '8px'
+                            }}>
+                                Kaufe für {item.price}
+                            </button>
+                        </div>
+                    ))}
                 </div>
-            ))}
-            </div>
             )}
             <div style={{
                 position: 'fixed',
@@ -254,25 +222,17 @@ function App() {
                 border: '1px solid rgba(255,255,255,0.2)',
                 boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
             }}>
-                <div style={{
-                    fontSize: '24px',
-                    fontWeight: 'bold'
-                }}>
+                <div style={{ fontSize: '24px', fontWeight: 'bold' }}>
                     💰 {score.toLocaleString()}
                 </div>
-                <div style={{
-                    fontSize: '18px',
-                }}>
+                <div style={{ fontSize: '18px' }}>
                     📍 {depthMeters}m
                 </div>
-                <div style={{
-                    fontSize: '18px',
-                }}>
+                <div style={{ fontSize: '18px' }}>
                     🌊 {currentZone}
                 </div>
             </div>
-            
-            {/* Recent catch notification */}
+
             {recentCatch && (
                 <div style={{
                     position: 'fixed',
@@ -291,7 +251,6 @@ function App() {
                 </div>
             )}
 
-            {/* Instructions for new players */}
             {score === 0 && (
                 <div style={{
                     position: 'fixed',
@@ -326,9 +285,7 @@ function App() {
                 }
                 `}
             </style>
-
-            {/* Ocean container */}
-            <Ocean >
+            <Ocean>
                 {fish.map((f) => (
                     <Fish
                         key={f.id}
