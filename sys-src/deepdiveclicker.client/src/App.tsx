@@ -39,7 +39,7 @@ function App() {
     const fetchShopData = useCallback(async () => {
         try {
             const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}`);
-            if (response.ok) {
+            if (!response.ok) {
                 throw new Error('Network response was not ok');
             }
             const data: ShopItem[] = await response.json();
@@ -67,10 +67,18 @@ function App() {
             const viewportHeight = window.innerHeight;
             const viewportWidth = window.innerWidth;
 
+            // Check if we should spawn a fish
             if (FishSpawner.shouldSpawnFish(scrollY, viewportHeight, lastSpawnTime, currentTime)) {
                 const fishType = FishSpawner.selectFishType(scrollY, viewportHeight);
+
                 if (fishType) {
-                    const position = FishSpawner.generateFishPosition(scrollY, viewportHeight, viewportWidth, fishType);
+                    const position = FishSpawner.generateFishPosition(
+                        scrollY,
+                        viewportHeight,
+                        viewportWidth,
+                        fishType
+                    );
+
                     const newFish: SpawnedFish = {
                         id: currentTime + Math.random(),
                         left: position.left,
@@ -80,28 +88,27 @@ function App() {
                         fishType: fishType,
                         spawnTime: currentTime
                     };
+
                     setFish(prev => [...prev, newFish]);
                     setLastSpawnTime(currentTime);
 
-                    const lifespanUpgrade = shopItems.find(item => item.name === 'Erscheindauer');
-                    const lsmultiplier = lifespanUpgrade ? lifespanUpgrade.level + 1 : 1;
+                    // Auto-remove fish after its lifespan
+                    const lsmultiplier = 2;
                     const lifespan = FishSpawner.getFishLifespan(fishType) * lsmultiplier;
                     setTimeout(() => {
                         setFish(prev => prev.filter(f => f.id !== newFish.id));
                     }, lifespan);
                 }
             }
-        }, 100);
+        }, 100); // Check every 100ms for smoother spawning
 
         return () => clearInterval(spawnInterval);
-    }, [scrollY, lastSpawnTime, shopItems]);
+    }, [scrollY, lastSpawnTime]);
+
 
     const handleFishClick = useCallback((fishId: number, fishType: FishType) => {
         setFish(prev => prev.filter(f => f.id !== fishId));
-
-        const goldUpgrade = shopItems.find(item => item.name === 'Gold Multiplikator');
-        const multiplier = goldUpgrade ? goldUpgrade.level + 1 : 1;
-        setScore(prev => prev + fishType.score * multiplier);
+        setScore(prev => prev + fishType.score);
 
         if (fishType.score >= 50) {
             setRecentCatch(fishType);
