@@ -36,13 +36,13 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<DataContext>();
 
-    // Füge Basis-Items hinzu, falls die Tabelle leer ist
+    // In case there are no items, these dummy items get lodaded
     if (!context.Items.Any())
     {
         context.Items.AddRange(
-            new Item { Name = "Angel", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 1 },
-            new Item { Name = "U-Boot Easy", Price = 1, Picture = [], AdditionalDepth = 1, PassiveIncome = 0 },
-            new Item { Name = "U-Boot", Price = 1, Picture = [], AdditionalDepth = 2, PassiveIncome = 0 }
+            new Item { Name = "Dummy-Angel", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 1 },
+            new Item { Name = "Dummy-U-Boot Easy", Price = 1, Picture = [], AdditionalDepth = 1, PassiveIncome = 0 },
+            new Item { Name = "Dummy-U-Boot", Price = 1, Picture = [], AdditionalDepth = 2, PassiveIncome = 0 }
 
         );
         context.SaveChanges();
