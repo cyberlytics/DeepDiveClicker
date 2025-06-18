@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import './App.css';
 import Ocean from './component/Ocean';
 import Fish from './component/Fish';
@@ -31,6 +31,7 @@ interface ShopContent {
 
 const PIXELS_PER_METER = 3;
 function App() {
+    const lastSentScore = useRef<number | null>(null);  
 
     const [additionalDepth, setAdditionalDepth] = useState<number>(1);
     const [fish, setFish] = useState<SpawnedFish[]>([]);
@@ -142,6 +143,45 @@ function App() {
             alert("Ein Fehler ist aufgetreten. Bitte versuche es erneut.");
         }
     };
+
+    useEffect(() => {
+        const syncInterval = setInterval(() => {
+            setScore(currentScore => {
+                if (currentScore !== lastSentScore.current && username) {
+
+                    const syncScore = async () => {
+                        try {
+                            const response = await fetch(
+                                `https://localhost:7297/Score?user=${encodeURIComponent(username)}&score=${currentScore}`, // Wir senden den gesamten currentScore
+                                {
+                                    method: 'PUT',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    }
+                                }
+                            );
+
+                            if (response.ok) {
+                                lastSentScore.current = currentScore;
+                                console.log('Total score synced successfully.');
+                            } else {
+                                console.error('Failed to sync total score:', response.statusText);
+                            }
+                        } catch (error) {
+                            console.error('Error while syncing total score:', error);
+                        }
+                    };
+
+                    syncScore();
+                }
+
+                return currentScore;
+            });
+        }, 5000); 
+
+        return () => clearInterval(syncInterval);
+
+    }, [username]); 
 
     const depthLevel = 1 + shopContent.purchasedItems
         .reduce((sum, item) => sum + item.additionalDepth, 0);
