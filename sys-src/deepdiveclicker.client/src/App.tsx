@@ -4,6 +4,7 @@ import Ocean from './component/Ocean';
 import Fish from './component/Fish';
 import type { FishType } from './type/Fish';
 import { FishSpawner } from './service/fishSpawner';
+import AdditionalDepth from './component/AdditionalDepth';
 
 interface SpawnedFish {
     id: number;
@@ -29,6 +30,8 @@ interface ShopContent {
 
 const PIXELS_PER_METER = 3;
 function App() {
+
+    const [additionalDepth, setAdditionalDepth] = useState<number>(1);
     const [fish, setFish] = useState<SpawnedFish[]>([]);
     const [score, setScore] = useState(0);
     const [scrollY, setScrollY] = useState(0);
@@ -139,22 +142,27 @@ function App() {
         }
     };
 
+    const depthLevel = 1 + shopContent.purchasedItems
+        .reduce((sum, item) => sum + item.additionalDepth, 0);
+
     const currentZone = FishSpawner.getCurrentZoneName(scrollY);
     const depthMeters = Math.floor(scrollY / PIXELS_PER_METER);
 
     return (
         <div>
-            <button onClick={() => setShopOpen(!shopOpen)} style={{
-                position: 'fixed', top: 20, right: 40, zIndex: 1000,
-                color: 'white', textShadow: '2px 2px 6px rgba(0,0,0,1)',
-                background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
-                backdropFilter: 'blur(8px)', padding: '12px 16px',
-                borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
-            }}>
+            <button
+                onClick={() => setShopOpen(!shopOpen)}
+                className="shop-toggle"           
+                style={{                          
+                    position: 'fixed',
+                    top: 40,
+                    right: 40,
+                    zIndex: 1000,
+                    textShadow: '2px 2px 6px rgba(0,0,0,1)'
+                }}
+            >
                 {shopOpen ? 'Close Shop' : 'Open Shop'}
             </button>
-
             {shopOpen && (
                 <div style={{
                     position: 'fixed', top: 80, right: 20, width: 400,
@@ -283,7 +291,7 @@ function App() {
                 }
             `}</style>
 
-            <Ocean>
+            <Ocean additionalDepth={depthLevel}>
                 {fish.map(f => (
                     <Fish
                         key={f.id}
