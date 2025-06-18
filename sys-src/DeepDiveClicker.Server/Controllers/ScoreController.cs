@@ -5,6 +5,7 @@ using Data.Model;
 using DeepDiveClicker.Server.Classes.Containers;
 using DeepDiveClicker.Server.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Net;
 
 [ApiController]
@@ -12,7 +13,6 @@ using System.Net;
 
 public class ScoreController(DataContext context) : Controller
 {
-
     [HttpPut]
     public IActionResult SetScore(String user, long score)
     {

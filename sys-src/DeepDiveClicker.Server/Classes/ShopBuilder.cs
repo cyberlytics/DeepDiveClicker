@@ -13,7 +13,9 @@ public static class ShopBuilder
         {
             AvailableItems = unlockedQuery.Where(x => !x.Users.Contains(user)).ToList(),
 
-            PurchasedItems = unlockedQuery.Where(x => x.Users.Contains(user)).ToList()
+            PurchasedItems = unlockedQuery.Where(x => x.Users.Contains(user)).ToList(),
+
+            CurrentScore = user.Score
         };
     }
 }

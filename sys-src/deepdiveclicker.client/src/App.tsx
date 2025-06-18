@@ -27,10 +27,12 @@ interface ShopItem {
 interface ShopContent {
     availableItems: ShopItem[];
     purchasedItems: ShopItem[];
+    currentScore?: number;
 }
 
 const PIXELS_PER_METER = 3;
 function App() {
+
     const lastSentScore = useRef<number | null>(null);  
 
     const [additionalDepth, setAdditionalDepth] = useState<number>(1);
@@ -55,6 +57,12 @@ function App() {
             if (!response.ok) throw new Error('Network response was not ok');
             const data: ShopContent = await response.json();
             setShopContent(data);
+            if (data.currentScore !== undefined) {
+                setScore(data.currentScore);
+                lastSentScore.current = data.currentScore;
+
+                console.log(`Initial score loaded from server: ${data.currentScore}`);
+            }
         } catch (error) {
             console.error("Failed to fetch shop items:", error);
         }

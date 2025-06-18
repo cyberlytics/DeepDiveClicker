@@ -31,13 +31,13 @@ public class ShopController(DataContext context) : ControllerBase
         if (user is null || item is null)
             return this.NotFound("User or item not found");
 
-        if (user.Money < item.Price)
+        if (user.Score < item.Price)
             return this.Unauthorized("Insufficient funds");
 
         if (user.Items.Contains(item))
             return this.BadRequest("Item already owned");
 
-        user.Money -= item.Price;
+        user.Score -= item.Price;
         user.Items.Add(item);
         context.SaveChanges();
 
