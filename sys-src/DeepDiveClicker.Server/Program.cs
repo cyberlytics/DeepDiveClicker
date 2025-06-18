@@ -40,9 +40,9 @@ using (var scope = app.Services.CreateScope())
     if (!context.Items.Any())
     {
         context.Items.AddRange(
-            new Item { Name = "Dummy-Angel", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 1 },
-            new Item { Name = "Dummy-U-Boot Easy", Price = 1, Picture = [], AdditionalDepth = 1, PassiveIncome = 0 },
-            new Item { Name = "Dummy-U-Boot", Price = 1, Picture = [], AdditionalDepth = 2, PassiveIncome = 0 }
+            new Item { Name = "Dummy-Angel", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 1, AdditionalLifespan = 0, UpgradeType = UpgradeType.PassiveIncome },
+            new Item { Name = "Dummy-U-Boot Easy", Price = 1, Picture = [], AdditionalDepth = 1, PassiveIncome = 0, AdditionalLifespan = 0, UpgradeType = UpgradeType.DepthIncreaser},
+            new Item { Name = "Dummy-U-Boot", Price = 1, Picture = [], AdditionalDepth = 2, PassiveIncome = 0, AdditionalLifespan = 0, UpgradeType = UpgradeType.DepthIncreaser }
 
         );
         context.SaveChanges();

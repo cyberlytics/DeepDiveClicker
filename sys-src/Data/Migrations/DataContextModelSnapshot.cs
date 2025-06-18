@@ -66,6 +66,9 @@ namespace Data.Migrations
                     b.Property<int>("AdditionalDepth")
                         .HasColumnType("integer");
 
+                    b.Property<double>("AdditionalLifespan")
+                        .HasColumnType("double precision");
+
                     b.Property<int>("PassiveIncome")
                         .HasColumnType("integer");
 
@@ -77,6 +80,9 @@ namespace Data.Migrations
 
                     b.Property<string>("UnlockRequirementName")
                         .HasColumnType("text");
+
+                    b.Property<int>("UpgradeType")
+                        .HasColumnType("integer");
 
                     b.HasKey("Name");
 

@@ -21,6 +21,7 @@ interface ShopItem {
     price: number;
     passiveIncome: number;
     additionalDepth: number;
+    upgradeType: 'Lifespan' | 'DepthIncreaser' | 'PassiveIncome';
 }
 
 interface ShopContent {
@@ -203,6 +204,13 @@ function App() {
                             }}>
                                 <div style={{ fontWeight: 'bold', fontSize: 18 }}>
                                     {item.name}
+                                </div>
+                                <div>
+                                    {item.upgradeType === 'Lifespan'
+                                        ? 'Erhöht die Zeit, in welcher die Fische sichtbar sind'
+                                        : item.upgradeType === 'DepthIncreaser'
+                                            ? 'Erhöht die Tiefe, in welcher man Fische tauchen kann'
+                                            : 'Generiert nebenbei Geld'}
                                 </div>
                                 <div>
                                     Passive: {item.passiveIncome} • Depth: {item.additionalDepth}m
