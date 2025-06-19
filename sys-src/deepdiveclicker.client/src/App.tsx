@@ -21,6 +21,7 @@ interface ShopItem {
     price: number;
     passiveIncome: number;
     additionalDepth: number;
+    additionalLifespan: number;
     upgradeType: 'Lifespan' | 'DepthIncreaser' | 'PassiveIncome';
 }
 
@@ -49,6 +50,10 @@ function App() {
 
     const totalPassiveIncome = useMemo(() => {
         return shopContent.purchasedItems.reduce((sum, item) => sum + item.passiveIncome, 0);
+    }, [shopContent.purchasedItems]);
+
+    const totalAdditionalLifespan = useMemo(() => {
+        return shopContent.purchasedItems.reduce((sum, item) => sum + item.additionalLifespan, 0);
     }, [shopContent.purchasedItems]);
 
     const fetchShopData = useCallback(async () => {
@@ -111,14 +116,14 @@ function App() {
                 };
                 setFish(prev => [...prev, newFish]);
                 setLastSpawnTime(now);
-                const lifespan = FishSpawner.getFishLifespan(type) * 2;
+                const lifespan = FishSpawner.getFishLifespan(type) + (totalAdditionalLifespan * 1000);
                 setTimeout(() => {
                     setFish(prev => prev.filter(f => f.id !== newFish.id));
                 }, lifespan);
             }
         }, 100);
         return () => clearInterval(spawnInterval);
-    }, [scrollY, lastSpawnTime]);
+    }, [scrollY, lastSpawnTime, totalAdditionalLifespan]);
 
     const handleFishClick = useCallback((fishId: number, fishType: FishType) => {
         setFish(prev => prev.filter(f => f.id !== fishId));

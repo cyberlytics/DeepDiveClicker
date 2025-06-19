@@ -39,11 +39,22 @@ using (var scope = app.Services.CreateScope())
     // In case there are no items, these dummy items get lodaded
     if (!context.Items.Any())
     {
-        context.Items.AddRange(
-            new Item { Name = "Dummy-Angel", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 1, AdditionalLifespan = 0, UpgradeType = UpgradeType.PassiveIncome },
-            new Item { Name = "Dummy-U-Boot Easy", Price = 1, Picture = [], AdditionalDepth = 1, PassiveIncome = 0, AdditionalLifespan = 0, UpgradeType = UpgradeType.DepthIncreaser},
-            new Item { Name = "Dummy-U-Boot", Price = 1, Picture = [], AdditionalDepth = 2, PassiveIncome = 0, AdditionalLifespan = 0, UpgradeType = UpgradeType.DepthIncreaser }
+        var firstSub = new Item
+        {
+            Name = "Dummy-U-Boot Version 1",
+            Price = 1,
+            Picture = Array.Empty<byte>(),
+            AdditionalDepth = 1,
+            PassiveIncome = 0,
+            AdditionalLifespan = 0,
+            UpgradeType = UpgradeType.DepthIncreaser
+        };
 
+        context.Items.AddRange(
+            firstSub,
+            new Item { Name = "Dummy-Angel", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 1, AdditionalLifespan = 0, UpgradeType = UpgradeType.PassiveIncome },
+            new Item { Name = "Dummy-U-Boot Version 2", Price = 1, Picture = [], AdditionalDepth = 2, PassiveIncome = 0, AdditionalLifespan = 0, UpgradeType = UpgradeType.DepthIncreaser, UnlockRequirement = firstSub },
+            new Item { Name = "Dummy-Lebensdauer", Price = 1, Picture = [], AdditionalDepth = 0, PassiveIncome = 0, AdditionalLifespan = 30, UpgradeType = UpgradeType.Lifespan }
         );
         context.SaveChanges();
     }
