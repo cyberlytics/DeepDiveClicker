@@ -2,7 +2,7 @@
 
 public static class VerificationMail
 {
- internal const string VerificationHtml =
+ public const string VerificationHtml =
  "<!DOCTYPE html>" +
 "<html lang=\"de\">" +
     "<head>" +

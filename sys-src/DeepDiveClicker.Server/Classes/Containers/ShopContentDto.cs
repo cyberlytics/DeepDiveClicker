@@ -1,7 +1,7 @@
 ﻿
 using Data.Model;
 
-namespace DeepDiveClicker.Server.Classes;
+namespace DeepDiveClicker.Server.Classes.Containers;
 public class ShopContentDto
 {
     public IEnumerable<Item> AvailableItems { get; set; } = [];

@@ -3,6 +3,7 @@ namespace DeepDiveClicker.Server.Controllers;
 using Data;
 using Data.Model;
 using DeepDiveClicker.Server.Classes;
+using DeepDiveClicker.Server.Classes.Containers;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -19,7 +20,7 @@ public class ShopController(DataContext context) : ControllerBase
             return this.NotFound(new { message = "User not found" });
         }
 
-        return ShopBuilder.BuildShop([.. context.Items], user!);
+        return ShopBuilder.BuildShopContent(context, user!);
     }
 
     [HttpPost]
@@ -34,7 +35,7 @@ public class ShopController(DataContext context) : ControllerBase
         if (user.Score < item.Price)
             return this.Unauthorized("Insufficient funds");
 
-        if (user.Items.Contains(item))
+        if (user.Items?.Contains(item) ?? false)
             return this.BadRequest("Item already owned");
 
         user.Score -= item.Price;

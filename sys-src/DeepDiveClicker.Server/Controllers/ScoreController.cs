@@ -21,7 +21,6 @@ public class ScoreController(DataContext context) : Controller
         }
         
         existingUser.Score += score;
-        existingUser.Money += score;
 
         context.SaveChanges();
         

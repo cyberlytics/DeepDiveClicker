@@ -1,20 +1,24 @@
-﻿using Data;
-using Data.Model;
+﻿namespace DeepDiveClicker.Server.Classes;
 
-namespace DeepDiveClicker.Server.Classes;
+using Data;
+using Data.Model;
+using DeepDiveClicker.Server.Classes.Containers;
+
 public static class ShopBuilder
 {
-    public static IEnumerable<Item> BuildShop(List<Item> items, User user)
-        => items.Where(x => !x.Users.Contains(user))
+    public static ShopContentDto BuildShopContent(DataContext context, User user)
+    {
+        var unlockedQuery = context.Items
             .Where(x => user.Items.Contains(x.UnlockRequirement) || x.UnlockRequirement == null);
 
         return new ShopContentDto
         {
-            AvailableItems = unlockedQuery.Where(x => !x.Users.Contains(user)).ToList(),
+            AvailableItems = [.. unlockedQuery.Where(x => !x.Users.Contains(user))],
 
-            PurchasedItems = unlockedQuery.Where(x => x.Users.Contains(user)).ToList(),
+            PurchasedItems = [.. unlockedQuery.Where(x => x.Users.Contains(user))],
 
             CurrentScore = user.Score
         };
     }
+
 }
