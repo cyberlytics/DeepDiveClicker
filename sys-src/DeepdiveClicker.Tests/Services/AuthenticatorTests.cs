@@ -1,31 +1,24 @@
 namespace DeepdiveClicker.Tests.Services;
 
-using Data;
 using Data.Model;
 using DeepDiveClicker.Server.Services;
 using DeepDiveClicker.Server.Classes.Containers;
-using Microsoft.EntityFrameworkCore;
 public class AuthenticatorServiceTests
 {
-    private AuthenticatorService CreateServiceWithUsers(List<User> users)
+    private readonly TestingContext context;
+    private readonly AuthenticatorService authenticatorService;
+    private readonly TokenProviderService tokenService;
+
+    public AuthenticatorServiceTests()
     {
-
-        var options = new DbContextOptionsBuilder<DataContext>()
-            .UseInMemoryDatabase(databaseName: "TestDB")
-            .Options;
-        var context = new DataContext(options);
-        context.Users.AddRange(users);
-        context.SaveChanges();
-
-        return new AuthenticatorService(context);
+        context = new();
+        authenticatorService = new(context);
+        tokenService = new (new Configuration)
     }
 
     [Fact]
     public void Encrypt_Should_Return_Hashed_Value()
     {
-        var service = CreateServiceWithUsers(new List<User>());
-        var password = "mypassword";
-        var hash = service.Encrypt(password);
         Assert.NotNull(hash);
         Assert.Equal(64, hash.Length);
     }

@@ -19,7 +19,7 @@ public class ShopController(DataContext context) : ControllerBase
             return [];
         }
 
-        return ShopBuilder.BuildShop(context, user!);
+        return ShopBuilder.BuildShop([.. context.Items], user!);
     }
 
     [HttpPost]
