@@ -21,17 +21,18 @@ public class User
     public string Email { get; set; }
 
     /// <summary>
+    /// Gets or sets pending email verification token.
+    /// </summary>
+    [JsonIgnore]
+    public string? EmailVerificationToken { get; set; }
+
+    /// <summary>
     /// Gets or sets the password of the user.
     /// </summary>
     public string Password { get; set; }
 
     /// <summary>
-    /// Gets or sets the currently owned money of the user.
-    /// </summary>
-    public long Money { get; set; }
-
-    /// <summary>
-    /// Gets or sets the admin rights of the user. 
+    /// Gets or sets whether or not the user has admin rights.
     /// </summary>
     public bool HasAdminRights { get; set; }
 
@@ -44,5 +45,10 @@ public class User
     /// Gets or sets the items of the user. 
     /// </summary>
     [JsonIgnore]
-    public virtual List<Item> Items { get; set; } 
+    public virtual List<Item> Items { get; set; }
+
+    /// <summary>
+    /// Gets or sets time of the last logout
+    /// </summary>
+    public DateTime LastLogout { get; set; }
 }

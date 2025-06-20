@@ -3,7 +3,6 @@
 using Data;
 using Data.Model;
 using DeepDiveClicker.Server.Classes.Containers;
-using DeepDiveClicker.Server.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 

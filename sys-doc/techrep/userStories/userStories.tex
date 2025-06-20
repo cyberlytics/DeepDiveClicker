@@ -1,81 +1,104 @@
 \section{User Stories}
 
 \subsection{MUST}
-\noindent\textit{US1 Base Game Creation}~\par
-As a user, I want to play a game where I can click on fish
-\begin{enumerate}
-	\item Scroll down to see new fish
-	\item Fish react on click
-\end{enumerate}
-~\\\par
-\noindent\textit{US2 Fish Generation}~\par
-As a user, I want fish to be spawned randomly, depending on my scroll depth
-\begin{enumerate}
-	\item The fish's position should be randomized, but not out of reach
-	\item The fish should be spawned on scroll and after a certain time elapsed
-\end{enumerate}
-~\\\par
-\noindent\textit{US3 Basic Game Logic (Without Currency)}~\par
-As a user, I want to fish fish by clicking on them on the screen as I scroll through the 2D ocean.
-\begin{enumerate}
-	\item Random fish spawning based on scroll
-	\item Despawn fish on click
-	\item Continuous 2D ocean environment
-\end{enumerate}
-~\\\par
-\noindent\textit{US4 Game Progress Management (Save \& Load System)}~\par
-As a user, I want to save my game progress, manually or automaically in a file, so I do not lose my progression and can resume the game later exactly where I left off. 
-\begin{enumerate}
-	\item Save current state: currency, upgrades, depth
-	\item Load from  JSON file
-	\item Auto-save on interval or action
-\end{enumerate}
-~\\\par
-\noindent\textit{US5 Web-Based Game Access}~\par
-As a user, I want to play the game through an online website in my browser, so I can start playing from any device with internet access without installing any software.
-\begin{enumerate}
-	\item No installation required
-	\item Cross-device compatibility
-	\item Browser-based deployment
-\end{enumerate}
-~\\\par
+
+\noindent\textbf{\textit{US1 -- Base Game Creation}}\par
+As a user, I want to play a game where I can click on fish so that I can interact with them and enjoy a basic gameplay loop.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I have opened the game, when I scroll down, then new fish should appear.
+	\item Given a fish is visible on the screen, when I click on it, then the fish should visibly react.
+\end{itemize}
+
+\noindent\textbf{\textit{US2 -- Fish Generation}}\par
+As a user, I want fish to be spawned randomly depending on my scroll depth so that the game feels dynamic and immersive.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I scroll down, when I have scrolled a certain amount, then a fish should spawn at a random but reachable position.
+	\item Given some time has passed, when no scrolling occurs, then a fish should still spawn at a random reachable position.
+\end{itemize}
+
+\noindent\textbf{\textit{US3 -- Basic Game Logic (Without Currency)}}\par
+As a user, I want to fish by clicking on fish as I scroll through the 2D ocean so that I can engage with the core gameplay.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I scroll down, when I reach certain depths, then fish should spawn randomly.
+	\item Given a fish is on the screen, when I click on it, then the fish should disappear (despawn).
+	\item Given I scroll continuously, when I move deeper, then the ocean should appear as a continuous 2D environment.
+\end{itemize}
+
+\noindent\textbf{\textit{US4 -- Game Progress Management (Save \& Load System)}}\par
+As a user, I want to save my game progress manually or automatically in a file so that I can continue my game later without losing progress.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I perform a save action, when the save is triggered, then the current state (currency, upgrades, depth) should be written to a file.
+	\item Given I start the game, when I load a previous game state after a successful login, then the game should restore the saved currency, upgrades, and depth from the JSON file.
+	\item Given a certain time interval or in-game action occurs, when auto-save is enabled, then the game should automatically save progress.
+\end{itemize}
+
+\noindent\textbf{\textit{US5 -- Web-Based Game Access}}\par
+As a user, I want to play the game through an online website in my browser so that I can access it from any device without needing to install software.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I access the website, when I open the game URL, then the game should load in the browser without installation.
+	\item Given I use a different device, when I access the same URL, then the game should be playable with full functionality.
+	\item Given the game is deployed online, when a user visits the site, then the game should be available in a web browser.
+\end{itemize}
+
 \subsection{SHOULD}
-\noindent\textit{US1 Advanced Game Logic (With Currency and Upgrades)}~\par
-As a user, I want to receive a reward for clicking on a fish, so that I keep clicking them and progress to through the game.
-\begin{enumerate}
-	\item Click-to-earn currency
-	\item Purchase auto-generation upgrades
-	\item Unlock new ocean zones with currency
-\end{enumerate}
-~\\\par
-\noindent\textit{US2 Admin Price Management}~\par
-As an admin, I want to test and modify the game within it, so I can solve game's balance issues directly without modifying the codebase directly.
-\begin{enumerate}
-	\item Terminal-based price editing
-	\item Real-time update of upgrade costs
-	\item No code changes required
-\end{enumerate}
-~\\\par
-\noindent\textit{US3 Optional Account System (Email/Database)}~\par
-As a user, I want to the option to create an account by using my email address and store my progress, so that I can access my game progress from any device.
-\begin{enumerate}
-	\item Email-based account creation
-	\item Cloud save/load via database
-\end{enumerate}
-~\\\par
+
+\noindent\textbf{\textit{US1 -- Advanced Game Logic (With Currency and Upgrades)}}\par
+As a user, I want to receive a reward for clicking on a fish so that I keep clicking them and progress through the game.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I click on a fish, when the fish is caught (despawned), then I should earn in-game currency.
+	\item Given I have enough currency, when I open the upgrade menu, then I should be able to purchase upgrades.
+	\item Given I earn enough currency, when I reach the threshold, then I should be able to unlock new ocean zones.
+\end{itemize}
+
+\noindent\textbf{\textit{US2 -- Admin Price Management}}\par
+As an admin, I want to test and modify the game within it so that I can resolve balance issues without changing the codebase directly.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I access the admin terminal, when I input a command, then I should be able to edit upgrade prices.
+	\item Given I modify a price, when the game is running, then the new cost should be reflected in real time.
+	\item Given I am using the terminal, when I make changes, then no codebase modifications should be required.
+\end{itemize}
+
+\noindent\textbf{\textit{US3 -- Optional Account System (Email/Database)}}\par
+As a user, I want the option to create an account using my email address and store my progress so that I can access it from any device.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I choose to create an account, when I enter my email, then a new account should be created and linked to my progress.
+	\item Given I have a valid account, when I log in from any device, then my saved progress should load from the cloud/database.
+\end{itemize}
+
 \subsection{COULD}
-\noindent\textit{US1 Graphical Enhancements Based on Depth}~\par
-As a player, I want the visual appearance of fish to change depending on how deep I am in the ocean.
-\begin{enumerate}
-	\item Depth-based sprite variations
-	\item Visual theme shifts with depth
-	\item Dynamic lighting or tint effects
-\end{enumerate}
-~\\\par
-\noindent\textit{US2 Developer Console}~\par
+
+\noindent\textbf{\textit{US1 -- Graphical Enhancements Based on Depth}}\par
+As a player, I want the visual appearance of fish and the environment to change depending on how deep I am in the ocean so that the experience feels immersive and dynamic.
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I scroll deeper into the ocean, when new fish appear, then their sprites should reflect the current depth zone.
+	\item Given I scroll deeper, when I have reached a certain depth, then the visual theme (colors, lighting) should adapt accordingly.
+	\item Given I scroll deeper, when I have reached a certain depth, then lighting or tint effects should change to reflect the new depth.
+\end{itemize}
+
+\noindent\textbf{\textit{US2 -- Developer Console}}\par
 As a developer, I want to access an internal developer console, so that I can test game logic, simulate currency changes, spawn fish, and debug issues during the development process efficiently.
-\begin{enumerate}
-	\item Spawn and despawn entities manually
-	\item Modify currency and upgrade states
-	\item View logs and game state data live
-\end{enumerate}
+
+\textbf{Acceptance Criteria:}
+\begin{itemize}
+	\item Given I open the developer console, when I type a spawn or despawn command, then the specified entity should appear or disappear.
+	\item Given I enter a command, when I adjust currency or upgrade levels, then the changes should immediately reflect in the game state.
+	\item Given the console is open, when events occur, then I should be able to view logs and live game state information.
+\end{itemize}
