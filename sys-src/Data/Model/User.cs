@@ -32,7 +32,7 @@ public class User
     public string Password { get; set; }
 
     /// <summary>
-    /// Gets or sets the currently owned money of the user.
+    /// Gets or sets whether or not the user has admin rights.
     /// </summary>
     public bool HasAdminRights { get; set; }
 
