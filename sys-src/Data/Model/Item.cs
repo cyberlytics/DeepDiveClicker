@@ -4,6 +4,27 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
+/// The types of upgrades available for items.
+/// </summary>
+public enum UpgradeType
+{
+    /// <summary>
+    /// Extends the time fish are shown.
+    /// </summary>
+    Lifespan,
+
+    /// <summary>
+    /// Increases the depth of the ocean.
+    /// </summary>
+    DepthIncreaser,
+
+    /// <summary>
+    /// Generates passive income.
+    /// </summary>
+    PassiveIncome
+}
+
+/// <summary>
 /// Represents a Item in the database.
 /// </summary>
 [PrimaryKey(nameof(Name))]
@@ -40,6 +61,16 @@ public class Item
     /// Gets or sets passive income the item generates. 
     /// </summary>
     public int PassiveIncome { get; set; }
+
+    /// <summary>
+    /// Gets or sets the additional lifespan of the item.
+    /// </summary>
+    public double AdditionalLifespan { get; set; }
+
+    /// <summary>
+    /// Gets or sets the type of upgrade the user has.
+    /// </summary>
+    public UpgradeType UpgradeType { get; set; }
 
     /// <summary>
     /// Gets or sets the users that own the item. 

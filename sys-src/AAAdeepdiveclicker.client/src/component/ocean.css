@@ -1,0 +1,25 @@
+.ocean {
+    width: 100vw;
+    overflow: hidden;
+    position: relative;
+}
+
+@keyframes bubbleFloat {
+    from {
+        transform: translateY(0);
+        opacity: 0.8
+    }
+    to {
+        transform: translateY(-120vh);
+        opacity: 0
+    }
+}
+
+.bubble {
+    position: absolute;
+    bottom: -80px;
+    pointer-events: none;
+    animation-name: bubbleFloat;
+    animation-timing-function: linear;
+    animation-iteration-count: 1;
+}
