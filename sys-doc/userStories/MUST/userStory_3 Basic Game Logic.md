@@ -1,7 +1,7 @@
 **User Story:**  
-Als Nutzer möchte ich Fische fangen, indem ich beim Scrollen durch den 2D-Ozean auf sie klicke, um das Kern-Gameplay zu erleben.
+As a user, I want to fish by clicking on fish as I scroll through the 2D ocean so that I can engage with the core gameplay.
 
-**Akzeptanzkriterien:**
-- Gegeben ich scrolle nach unten, wenn ich bestimmte Tiefen erreiche, dann sollten Fische zufällig spawnen.
-- Gegeben ein Fisch ist sichtbar, wenn ich auf ihn klicke, dann sollte der Fisch verschwinden (despawnen).
-- Gegeben ich scrolle kontinuierlich, wenn ich tiefer gehe, dann sollte der Ozean als kontinuierliche 2D-Umgebung erscheinen.
+**Acceptance Criteria:**
+- Given I scroll down, when I reach certain depths, then fish should spawn randomly.
+- Given a fish is on the screen, when I click on it, then the fish should despawn.
+- Given I scroll continuously, when I go deeper, then the ocean should appear as a continuous 2D environment.

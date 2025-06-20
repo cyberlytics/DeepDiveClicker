@@ -1,6 +1,6 @@
 **User Story:**  
-Als Nutzer möchte ich ein Spiel spielen, bei dem ich auf Fische klicken kann, um mit ihnen zu interagieren und ein grundlegendes Gameplay zu genießen.
+As a user, I want to play a game where I can click on fish so that I can interact with them and enjoy a basic gameplay loop.
 
-**Akzeptanzkriterien:**
-- Gegeben ich habe das Spiel geöffnet, wenn ich nach unten scrolle, dann sollten neue Fische erscheinen.
-- Gegeben ein Fisch ist sichtbar, wenn ich auf ihn klicke, dann sollte er sichtbar reagieren.
+**Acceptance Criteria:**
+- Given I have opened the game, when I scroll down, then new fish should appear.
+- Given a fish is visible, when I click on it, then the fish should visibly react.

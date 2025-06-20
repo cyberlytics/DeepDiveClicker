@@ -1,7 +1,7 @@
 **User Story:**  
-Als Nutzer möchte ich meinen Spielfortschritt manuell oder automatisch in einer Datei speichern, um später weiterspielen zu können.
+As a user, I want to save my game progress manually or automatically in a file so that I can continue my game later without losing progress.
 
-**Akzeptanzkriterien:**
-- Gegeben ich speichere manuell, wenn die Speicherung ausgelöst wird, dann sollte der aktuelle Zustand (Währung, Upgrades, Tiefe) in einer Datei gespeichert werden.
-- Gegeben ich starte das Spiel, wenn ich einen vorherigen Spielstand nach Login lade, dann sollten Währung, Upgrades und Tiefe aus der JSON-Datei wiederhergestellt werden.
-- Gegeben ein Zeitintervall oder eine Spielaktion tritt ein, wenn Autosave aktiviert ist, dann sollte der Fortschritt automatisch gespeichert werden.
+**Acceptance Criteria:**
+- Given I perform a save action, when the save is triggered, then the current state (currency, upgrades, depth) should be written to a file.
+- Given I start the game, when I load a previous game state, then the saved currency, upgrades, and depth should be restored.
+- Given a time interval or in-game action occurs, when auto-save is enabled, then the game should automatically save progress.
