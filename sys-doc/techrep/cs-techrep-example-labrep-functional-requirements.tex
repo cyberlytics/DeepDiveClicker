@@ -67,6 +67,32 @@
     url = {https://www.ieee.org/content/dam/ieee-org/ieee/web/org/conferences/Conference-template-A4.doc},
     year = {2018}
 }
+@online{aspnet,
+author = {{Daniel Roth, Rick Anderson, Shaun Luttin}},
+title = {Overview of ASP.NET Core},
+url = {https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core?view=aspnetcore-9.0},
+year = {04/21/2025}
+}
+@online{jwt,
+author = {{Michael B. Jones, John Bradley, Nat Sakimura}},
+title = {RFC 7519 - JSON Web Token (JWT)},
+url = {https://datatracker.ietf.org/doc/html/rfc7519},
+year = {May 2015}
+}
+@online{statusCodes,
+author = {{Roy T. Fielding, Julian Reschke}},
+title = {RFC 7231.6 Response Status Codes},
+url = {https://datatracker.ietf.org/doc/html/rfc7231#section-6},
+year = {June 2014}
+}
+@book{silberschatz2019database,
+title = {Database System Concepts},
+author = {Silberschatz, Abraham and Korth, Henry F. and Sudarshan, S.},
+year = {2019},
+edition = {7},
+publisher = {McGraw-Hill Education},
+isbn = {978-0-07-802215-9}
+}
 
 \end{filecontents}
 
@@ -96,6 +122,9 @@
 	\acro{gui}[GUI]{Graphical User Interface}
 	\acro{ide}[IDE]{Integrated Development Environment}
 	\acro{rest}[REST]{Representational State Transfer}
+	\acro{api}[API]{Application Programming Interface}
+	\acro{jwt}[JWT]{JSON Web Token}
+	\acro{http}[HTTP]{Hypertext Transfer Protocol}
 \end{acronym}
 
 % https://www.silbentrennung24.de/
@@ -156,7 +185,11 @@ Visual Studio 2022 is used as the IDE for the project's backend development, as 
 	\caption{Structure of the REST-endpoints of the application tier.}
 	\label{fig:restStructure}
 \end{figure*}
-The application tier is the link between the presentation- and the data tier. It provides REST API, with endpoints to synchronize the database and frontend (see figure \ref{fig:restStructure}). Additionally it includes an SMTP client for the system to send messages to the users.
+The application tier or backend is the link between the presentation---and the data tier. It's implemented in ASP.NET Core 9.0 \cite{aspnet}, and provides a RESTful API with endpoints to synchronize the database and frontend (see figure \ref{fig:restStructure}). The Representational State Transfer (REST) is a concept for stateless data transfer using the Hypertext Transfer Protocol (HTTP). As it's stateless, REST requires the client to deliver context information together with every request. The backend of the Deep Dive Clicker uses JSON Web Tokens (JWT) to authenticate the user and protect the Application Programming Interface (API) from unauthorized requests. JWTs act as temporary key for accessing resources. They are issued by an authorization server, which in this case is attached to the application tier of this project. The tokens are issued as the response to a login request and can be used for a certain time, in the Deep Dive Clicker 24h before expiring. \cite{jwt}\par
+After successful authentication the user can send requests to the REST endpoints listed in figure \ref{fig:restStructure}. These use mostly the primary keys of the data entities, to identify the objects the request refers to (figure \ref{fig:dataModel}). As a response, the API returns a HTTP response, which contains the  requested objects or just a HTTP status, indicating whether the action was successfully executed (2xx status codes) or it was canceled for any reason (4xx status codes). \cite{statusCodes}\par
+Additionally, it includes an Simple Mail Transfer Protocol (SMTP) client for the system to send messages to the users.
+
+
 
 \subsection{Data Tier}
 \begin{figure}[!htbp]
@@ -164,7 +197,7 @@ The application tier is the link between the presentation- and the data tier. It
 	\caption{Data model used by entity framework in the backend.}
 	\label{fig:dataModel}
 \end{figure}
-The data model, as displayed in figure \ref{fig:dataModel}, is capable of saving any players progress. It's also designed to provide content, like the items available for purchase and the fish. This provides the possibility to provide content and game balancing updates without changing source code.
+The data model, as displayed in figure \ref{fig:dataModel}, is capable of saving any players progress. It's also designed to provide content, like the items available for purchase and the fish. This provides the possibility to provide content and game balancing updates without changing source code. The database is designed to match the 3rd normal form. \cite[p.~561]{silberschatz2019database}
 
 
 
