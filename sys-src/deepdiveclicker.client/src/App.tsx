@@ -6,6 +6,7 @@ import type { FishType } from './type/Fish';
 import { FishSpawner } from './service/fishSpawner';
 import AdditionalDepth from './component/AdditionalDepth';
 
+// Interface defining the structure for a fish currently active in the game.
 interface ActiveFish {
     id: number;
     left: number;
@@ -16,6 +17,7 @@ interface ActiveFish {
     spawnTime: number;
 }
 
+// Interface for items available in the shop.
 interface ShopItem {
     name: string;
     price: number;
@@ -24,6 +26,8 @@ interface ShopItem {
     additionalLifespan: number;
     upgradeType: 'Lifespan' | 'DepthIncreaser' | 'PassiveIncome';
 }
+
+// --- GAME CONFIGURATION CONSTANTS ---
 
 const PIXELS_PER_METER = 3;
 const SCORE_SYNC_INTERVAL_MS = 5000;
@@ -46,6 +50,7 @@ function App() {
     const [shopOpen, setShopOpen] = useState(false);
     const username = 'Sven';
 
+    // State to store the shop's data, including available and purchased items.
     const [shopContent, setShopContent] = useState<{
         availableItems: ShopItem[];
         purchasedItems: ShopItem[];
@@ -53,14 +58,18 @@ function App() {
     }>({ availableItems: [], purchasedItems: [] });
     const [activeShopTab, setActiveShopTab] = useState<'available' | 'purchased'>('available');
 
+    // Calculates the total passive income from all purchased items.
+    // `useMemo` ensures this is only recalculated when the list of purchased items changes.
     const totalPassiveIncome = useMemo(() => {
         return shopContent.purchasedItems.reduce((sum, item) => sum + item.passiveIncome, 0);
     }, [shopContent.purchasedItems]);
 
+    // Calculates the total lifespan bonus from all purchased items.
     const totalAdditionalLifespan = useMemo(() => {
         return shopContent.purchasedItems.reduce((sum, item) => sum + item.additionalLifespan, 0);
     }, [shopContent.purchasedItems]);
 
+    // Fetches shop data and the player's initial score
     const fetchShopData = useCallback(async () => {
         try {
             const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}`);
@@ -71,6 +80,7 @@ function App() {
                 currentScore?: number;
             } = await response.json();
             setShopContent(data);
+            // If the server provides a score, update the local score state.
             if (data.currentScore !== undefined) {
                 setScore(data.currentScore);
                 lastSentScore.current = data.currentScore;
@@ -86,6 +96,7 @@ function App() {
         fetchShopData();
     }, [fetchShopData]);
 
+    // Effect to handle passive income generation.
     useEffect(() => {
         if (totalPassiveIncome === 0) {
             return;
@@ -98,7 +109,7 @@ function App() {
         return () => clearInterval(incomeInterval);
     }, [totalPassiveIncome]);
 
-
+    // Effect to spawn fish
     useEffect(() => {
         const handleScroll = () => setScrollY(window.scrollY);
         window.addEventListener('scroll', handleScroll);
@@ -143,12 +154,14 @@ function App() {
         }
     }, []);
 
+    // Function to handle buying an item from the shop.
     const buyShopItem = async (itemName: string, itemPrice: number) => {
         if (score < itemPrice) {
             alert("Nicht genügend Geld!");
             return;
         }
         try {
+            // Send a POST request to the server to purchase the item.
             const response = await fetch(
                 `https://localhost:7297/Shop?username=${encodeURIComponent(username)}&itemname=${encodeURIComponent(itemName)}`,
                 { method: 'POST', headers: { 'Content-Type': 'application/json' } }
@@ -166,6 +179,7 @@ function App() {
         }
     };
 
+    // Effect to periodically sync the player's total score with the backend.
     useEffect(() => {
         const syncInterval = setInterval(() => {
             setScore(currentScore => {
@@ -173,6 +187,7 @@ function App() {
 
                     const syncScore = async () => {
                         try {
+                            // Send a PUT request with the total current score.
                             const response = await fetch(
                                 `https://localhost:7297/Score?user=${encodeURIComponent(username)}&score=${currentScore}`, // Wir senden den gesamten currentScore
                                 {
@@ -201,10 +216,12 @@ function App() {
             });
         }, SCORE_SYNC_INTERVAL_MS);
 
+        // Cleanup function: clear the interval.
         return () => clearInterval(syncInterval);
 
     }, [username]);
 
+    // Calculate the total depth level available to the player based on purchased upgrades.
     const depthLevel = 1 + shopContent.purchasedItems
         .reduce((sum, item) => sum + item.additionalDepth, 0);
 
