@@ -1,10 +1,17 @@
 namespace DeepdiveClicker.Tests.Tests;
 
 using DeepDiveClicker.Server.Classes.Containers;
+using DeepDiveClicker.Server.Controllers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 public class AuthenticationUtilityTests : TestClassBase
 {
-    public AuthenticationUtilityTests() : base() { }
+    protected readonly AuthenticationController controller;
+    public AuthenticationUtilityTests() : base() 
+    { 
+        this.controller = new(authenticatorService, tokenService, this.context, null); 
+    }
 
     [Fact]
     public void Encrypt_Returns_Hashed_Value()
@@ -35,5 +42,24 @@ public class AuthenticationUtilityTests : TestClassBase
         Random random = new();
         const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
         return new([.. Enumerable.Repeat(chars, lenght).Select(s => s[random.Next(s.Length)])]);
+    }
+
+    [Fact]
+    public void CreateUser_Should_Return_BadRequest_When_User_Already_Exists()
+    {
+        var result = this.controller.CreateUser(new NewUserContainer("a", "EmailFuerA", "PasswortFuerA"));
+        var statusResult = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status409Conflict, statusResult.StatusCode);
+        Assert.True(this.context.Users.Any(x => x.Name == "a"), "User a should still exist.");
+    }
+    [Fact]
+    public void CreateUser_Should_Throw_When_EmailService_Is_Null_But_Still_Create_User()
+    {
+        var ex = Assert.Throws<NullReferenceException>(() =>
+        {
+            this.controller.CreateUser(new NewUserContainer("f", "EmailFuerF", "PasswortFuerF"));
+        });
+        Assert.NotNull(ex);
+        Assert.True(this.context.Users.Any(x => x.Name == "f"), "User f should still have been created.");
     }
 }
