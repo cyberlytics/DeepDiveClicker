@@ -1,7 +1,7 @@
 **User Story:**  
-Als Entwickler möchte ich auf eine Entwicklerkonsole zugreifen, um Spiellogik zu testen, Währung zu simulieren, Fische zu spawnen und effizient zu debuggen.
+As a developer, I want to access an internal developer console so that I can test logic, simulate game states, and debug efficiently.
 
-**Akzeptanzkriterien:**
-- Gegeben ich öffne die Konsole, wenn ich einen Spawn- oder Despawn-Befehl eingebe, dann sollte das entsprechende Objekt erscheinen oder verschwinden.
-- Gegeben ich gebe einen Befehl ein, wenn ich Währung oder Upgrade-Level ändere, dann sollten die Änderungen sofort wirksam werden.
-- Gegeben die Konsole ist geöffnet, wenn Ereignisse eintreten, dann sollte ich Logs und Live-Informationen sehen können.
+**Acceptance Criteria:**
+- Given I open the developer console, when I type a spawn or despawn command, then the specified entity should appear or disappear.
+- Given I enter a command, when I adjust currency or upgrade levels, then the changes should immediately reflect in the game.
+- Given the console is open, when events occur, then I should be able to view logs and live game state information.

@@ -1,7 +1,7 @@
 **User Story:**  
-Als Admin möchte ich das Spiel intern testen und anpassen können, um Balance-Probleme zu lösen, ohne den Code direkt ändern zu müssen.
+As an admin, I want to test and modify the game internally so that I can resolve balance issues without changing the codebase.
 
-**Akzeptanzkriterien:**
-- Gegeben ich greife auf das Admin-Terminal zu, wenn ich einen Befehl eingebe, dann sollte ich Upgrade-Preise ändern können.
-- Gegeben ich ändere einen Preis, wenn das Spiel läuft, dann sollte der neue Preis sofort übernommen werden.
-- Gegeben ich nutze das Terminal, wenn ich Änderungen vornehme, dann sollte keine Codeänderung notwendig sein.
+**Acceptance Criteria:**
+- Given I access the admin terminal, when I input a command, then I should be able to edit upgrade prices.
+- Given I modify a price, when the game is running, then the new cost should be applied in real-time.
+- Given I use the terminal, when I make changes, then no code modification should be required.

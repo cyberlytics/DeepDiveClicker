@@ -1,6 +1,6 @@
 **User Story:**  
-Als Nutzer möchte ich optional ein Konto mit meiner E-Mail erstellen können, um meinen Fortschritt zu speichern und auf jedem Gerät abrufen zu können.
+As a user, I want the option to create an account using my email address and store my progress so that I can access it from any device.
 
-**Akzeptanzkriterien:**
-- Gegeben ich erstelle ein Konto, wenn ich meine E-Mail angebe, dann sollte ein neues Konto erstellt und mit meinem Fortschritt verknüpft werden.
-- Gegeben ich habe ein gültiges Konto, wenn ich mich auf einem anderen Gerät einlogge, dann sollte mein Spielstand aus der Cloud geladen werden.
+**Acceptance Criteria:**
+- Given I choose to create an account, when I enter my email, then a new account should be created and linked to my progress.
+- Given I have a valid account, when I log in from any device, then my saved progress should load from the cloud/database.

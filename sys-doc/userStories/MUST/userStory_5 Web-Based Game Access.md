@@ -1,7 +1,7 @@
 **User Story:**  
-Als Nutzer möchte ich das Spiel über eine Website im Browser spielen, um es ohne Installation auf jedem Gerät nutzen zu können.
+As a user, I want to play the game through an online website in my browser so that I can access it from any device without needing to install software.
 
-**Akzeptanzkriterien:**
-- Gegeben ich rufe die Website auf, wenn ich die Spiel-URL öffne, dann sollte das Spiel im Browser ohne Installation laden.
-- Gegeben ich benutze ein anderes Gerät, wenn ich dieselbe URL öffne, dann sollte das Spiel vollständig spielbar sein.
-- Gegeben das Spiel ist online veröffentlicht, wenn ein Nutzer die Seite besucht, dann sollte das Spiel im Browser verfügbar sein.
+**Acceptance Criteria:**
+- Given I access the website, when I open the game URL, then the game should load in the browser without installation.
+- Given I use a different device, when I open the same URL, then the game should be playable with full functionality.
+- Given the game is deployed online, when a user visits the site, then the game should be available in a web browser.
