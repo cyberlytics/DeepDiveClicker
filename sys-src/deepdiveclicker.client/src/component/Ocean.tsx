@@ -11,9 +11,10 @@ declare global {
 const bottomColors = ['#1e90ff', '#0066cc', '#0044aa', '#002288', '#001144']
 const bubbleImages = ['/images/bubble_1.png', '/images/bubble_2.png', '/images/bubble_3.png']
 
+// Defines the properties for a single bubble object.
 interface Bubble {
     id: number
-    left: number
+    left: number // Horizontal position as a percentage.
     size: number
     duration: number
     img: string
@@ -30,6 +31,7 @@ export default function Ocean({ children, additionalDepth }: OceanProps) {
     const idRef = useRef(0)
     const oceanRef = useRef<HTMLDivElement>(null)
 
+    // This allows for external scripts or console commands to interact with the ocean's depth.
     useEffect(() => {
         window.setOceanDepth = (d: number) => setDepth(Math.max(1, d))
         window.getOceanDepth = () => depth
@@ -43,6 +45,7 @@ export default function Ocean({ children, additionalDepth }: OceanProps) {
 
     const spawnBubble = useCallback(() => {
         if (!oceanRef.current) return
+        // Calculate the spawn position for the bubble at the bottom of the visible screen area.
         const rect = oceanRef.current.getBoundingClientRect()
         const scrollY = window.scrollY
         const oceanTop = rect.top + scrollY
@@ -62,6 +65,7 @@ export default function Ocean({ children, additionalDepth }: OceanProps) {
         return () => clearInterval(interval)
     }, [spawnBubble])
 
+    // A handler to remove a bubble from the state array after its CSS animation has finished.
     const handleEnd = (id: number) => setBubbles(b => b.filter(x => x.id !== id))
 
     const sourceDepth = additionalDepth ?? depth
