@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeepDiveClicker.Server", "D
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Data", "Data\Data.csproj", "{AE8E2E54-CA0B-F6F5-0102-F79722AD1421}"
 EndProject
-Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "deepdiveclicker.client", "DeepDiveClicker.Client\deepdiveclicker.client.esproj", "{85829E58-20AA-1CF4-F5BB-1BE918F1B778}"
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "DeepDiveClicker.Client", "DeepDiveClicker.Client\DeepDiveClicker.Client.esproj", "{85829E58-20AA-1CF4-F5BB-1BE918F1B778}"
 	ProjectSection(ProjectDependencies) = postProject
 		{8F95B0D7-520D-47A7-A872-487AF24E2544} = {8F95B0D7-520D-47A7-A872-487AF24E2544}
 	EndProjectSection
