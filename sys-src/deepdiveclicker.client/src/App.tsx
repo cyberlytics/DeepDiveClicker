@@ -6,7 +6,8 @@ import type { FishType } from './type/Fish';
 import { FishSpawner } from './service/fishSpawner';
 import AdditionalDepth from './component/AdditionalDepth';
 
-interface SpawnedFish {
+// Interface defining the structure for a fish currently active in the game.
+interface ActiveFish {
     id: number;
     left: number;
     top: number;
@@ -16,6 +17,7 @@ interface SpawnedFish {
     spawnTime: number;
 }
 
+// Interface for items available in the shop.
 interface ShopItem {
     name: string;
     price: number;
@@ -25,19 +27,22 @@ interface ShopItem {
     upgradeType: 'Lifespan' | 'DepthIncreaser' | 'PassiveIncome';
 }
 
-interface ShopContent {
-    availableItems: ShopItem[];
-    purchasedItems: ShopItem[];
-    currentScore?: number;
-}
+// --- GAME CONFIGURATION CONSTANTS ---
 
 const PIXELS_PER_METER = 3;
+const SCORE_SYNC_INTERVAL_MS = 5000;
+const PASSIVE_INCOME_INTERVAL_MS = 1000;
+const FISH_SPAWN_INTERVAL_MS = 100;
+const RECENT_CATCH_DISPLAY_MS = 2000;
+const BIG_CATCH_SCORE_THRESHOLD = 50;
+const LIFESPAN_UPGRADE_MS_PER_POINT = 1000;
+
 function App() {
 
-    const lastSentScore = useRef<number | null>(null);  
+    const lastSentScore = useRef<number | null>(null);
 
     const [additionalDepth, setAdditionalDepth] = useState<number>(1);
-    const [fish, setFish] = useState<SpawnedFish[]>([]);
+    const [fish, setFish] = useState<ActiveFish[]>([]);
     const [score, setScore] = useState(0);
     const [scrollY, setScrollY] = useState(0);
     const [lastSpawnTime, setLastSpawnTime] = useState(0);
@@ -45,23 +50,37 @@ function App() {
     const [shopOpen, setShopOpen] = useState(false);
     const username = 'Sven';
 
-    const [shopContent, setShopContent] = useState<ShopContent>({ availableItems: [], purchasedItems: [] });
+    // State to store the shop's data, including available and purchased items.
+    const [shopContent, setShopContent] = useState<{
+        availableItems: ShopItem[];
+        purchasedItems: ShopItem[];
+        currentScore?: number;
+    }>({ availableItems: [], purchasedItems: [] });
     const [activeShopTab, setActiveShopTab] = useState<'available' | 'purchased'>('available');
 
+    // Calculates the total passive income from all purchased items.
+    // `useMemo` ensures this is only recalculated when the list of purchased items changes.
     const totalPassiveIncome = useMemo(() => {
         return shopContent.purchasedItems.reduce((sum, item) => sum + item.passiveIncome, 0);
     }, [shopContent.purchasedItems]);
 
+    // Calculates the total lifespan bonus from all purchased items.
     const totalAdditionalLifespan = useMemo(() => {
         return shopContent.purchasedItems.reduce((sum, item) => sum + item.additionalLifespan, 0);
     }, [shopContent.purchasedItems]);
 
+    // Fetches shop data and the player's initial score
     const fetchShopData = useCallback(async () => {
         try {
             const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}`);
             if (!response.ok) throw new Error('Network response was not ok');
-            const data: ShopContent = await response.json();
+            const data: {
+                availableItems: ShopItem[];
+                purchasedItems: ShopItem[];
+                currentScore?: number;
+            } = await response.json();
             setShopContent(data);
+            // If the server provides a score, update the local score state.
             if (data.currentScore !== undefined) {
                 setScore(data.currentScore);
                 lastSentScore.current = data.currentScore;
@@ -77,6 +96,7 @@ function App() {
         fetchShopData();
     }, [fetchShopData]);
 
+    // Effect to handle passive income generation.
     useEffect(() => {
         if (totalPassiveIncome === 0) {
             return;
@@ -84,12 +104,12 @@ function App() {
 
         const incomeInterval = setInterval(() => {
             setScore(prevScore => prevScore + totalPassiveIncome);
-        }, 1000);
+        }, PASSIVE_INCOME_INTERVAL_MS);
 
         return () => clearInterval(incomeInterval);
     }, [totalPassiveIncome]);
 
-
+    // Effect to spawn fish
     useEffect(() => {
         const handleScroll = () => setScrollY(window.scrollY);
         window.addEventListener('scroll', handleScroll);
@@ -105,7 +125,7 @@ function App() {
                 const type = FishSpawner.selectFishType(scrollY, vh);
                 if (!type) return;
                 const pos = FishSpawner.generateFishPosition(scrollY, vh, vw, type);
-                const newFish: SpawnedFish = {
+                const newFish: ActiveFish = {
                     id: now + Math.random(),
                     left: pos.left,
                     top: pos.top,
@@ -116,30 +136,32 @@ function App() {
                 };
                 setFish(prev => [...prev, newFish]);
                 setLastSpawnTime(now);
-                const lifespan = FishSpawner.getFishLifespan(type) + (totalAdditionalLifespan * 1000);
+                const lifespan = FishSpawner.getFishLifespan(type) + (totalAdditionalLifespan * LIFESPAN_UPGRADE_MS_PER_POINT);
                 setTimeout(() => {
                     setFish(prev => prev.filter(f => f.id !== newFish.id));
                 }, lifespan);
             }
-        }, 100);
+        }, FISH_SPAWN_INTERVAL_MS);
         return () => clearInterval(spawnInterval);
     }, [scrollY, lastSpawnTime, totalAdditionalLifespan]);
 
     const handleFishClick = useCallback((fishId: number, fishType: FishType) => {
         setFish(prev => prev.filter(f => f.id !== fishId));
         setScore(prev => prev + fishType.score);
-        if (fishType.score >= 50) {
+        if (fishType.score >= BIG_CATCH_SCORE_THRESHOLD) {
             setRecentCatch(fishType);
-            setTimeout(() => setRecentCatch(null), 2000);
+            setTimeout(() => setRecentCatch(null), RECENT_CATCH_DISPLAY_MS);
         }
     }, []);
 
+    // Function to handle buying an item from the shop.
     const buyShopItem = async (itemName: string, itemPrice: number) => {
         if (score < itemPrice) {
             alert("Nicht genügend Geld!");
             return;
         }
         try {
+            // Send a POST request to the server to purchase the item.
             const response = await fetch(
                 `https://localhost:7297/Shop?username=${encodeURIComponent(username)}&itemname=${encodeURIComponent(itemName)}`,
                 { method: 'POST', headers: { 'Content-Type': 'application/json' } }
@@ -157,6 +179,7 @@ function App() {
         }
     };
 
+    // Effect to periodically sync the player's total score with the backend.
     useEffect(() => {
         const syncInterval = setInterval(() => {
             setScore(currentScore => {
@@ -164,6 +187,7 @@ function App() {
 
                     const syncScore = async () => {
                         try {
+                            // Send a PUT request with the total current score.
                             const response = await fetch(
                                 `https://localhost:7297/Score?user=${encodeURIComponent(username)}&score=${currentScore}`, // Wir senden den gesamten currentScore
                                 {
@@ -190,12 +214,14 @@ function App() {
 
                 return currentScore;
             });
-        }, 5000); 
+        }, SCORE_SYNC_INTERVAL_MS);
 
+        // Cleanup function: clear the interval.
         return () => clearInterval(syncInterval);
 
-    }, [username]); 
+    }, [username]);
 
+    // Calculate the total depth level available to the player based on purchased upgrades.
     const depthLevel = 1 + shopContent.purchasedItems
         .reduce((sum, item) => sum + item.additionalDepth, 0);
 
@@ -206,8 +232,8 @@ function App() {
         <div>
             <button
                 onClick={() => setShopOpen(!shopOpen)}
-                className="shop-toggle"           
-                style={{                          
+                className="shop-toggle"
+                style={{
                     position: 'fixed',
                     top: 40,
                     right: 40,
@@ -307,7 +333,7 @@ function App() {
                 <div style={{ fontSize: 24, fontWeight: 'bold' }}>💰 {score.toLocaleString()}</div>
                 <div style={{ fontSize: 18 }}>📍 {depthMeters}m</div>
                 <div style={{ fontSize: 18 }}>🌊 {currentZone}</div>
-                                {totalPassiveIncome > 0 && (
+                {totalPassiveIncome > 0 && (
                     <div style={{ fontSize: 16, color: '#a0e0ff' }}>
                         +{totalPassiveIncome.toLocaleString()}/s
                     </div>

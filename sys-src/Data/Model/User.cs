@@ -46,9 +46,4 @@ public class User
     /// </summary>
     [JsonIgnore]
     public virtual List<Item> Items { get; set; } = [];
-
-    /// <summary>
-    /// Gets or sets time of the last logout
-    /// </summary>
-    public DateTime LastLogout { get; set; }
 }
