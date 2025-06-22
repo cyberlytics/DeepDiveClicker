@@ -106,9 +106,6 @@ namespace Data.Migrations
                     b.Property<bool>("HasAdminRights")
                         .HasColumnType("boolean");
 
-                    b.Property<DateTime>("LastLogout")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("Password")
                         .HasColumnType("text");
 
