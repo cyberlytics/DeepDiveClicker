@@ -32,7 +32,7 @@ public class User
     public string Password { get; set; }
 
     /// <summary>
-    /// Gets or sets the currently owned money of the user.
+    /// Gets or sets whether or not the user has admin rights.
     /// </summary>
     public bool HasAdminRights { get; set; }
 
@@ -45,5 +45,5 @@ public class User
     /// Gets or sets the items of the user. 
     /// </summary>
     [JsonIgnore]
-    public virtual List<Item> Items { get; set; }
+    public virtual List<Item> Items { get; set; } = [];
 }

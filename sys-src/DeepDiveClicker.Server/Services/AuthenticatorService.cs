@@ -11,10 +11,8 @@ public class AuthenticatorService(DataContext context) : IAuthenticatorService
 {
     public string Encrypt(string password)
     {
-        using SHA256 sha = SHA256.Create();
-        StringBuilder sb = new StringBuilder();
-
-        sha.ComputeHash(Encoding.UTF8.GetBytes(password)).ToList().ForEach(x => sb.Append(x.ToString("x2")));
+        StringBuilder sb = new();
+        SHA256.HashData(Encoding.UTF8.GetBytes(password)).ToList().ForEach(x => sb.Append(x.ToString("x2")));
         return sb.ToString();
     }
 

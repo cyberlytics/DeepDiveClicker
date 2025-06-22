@@ -10,7 +10,7 @@
 % ======================================================================
 % EDIT THESE:
 
-\cstechrepAuthorListTex{Sven Kilimann, Maximilian Harting, Daniel Hartl, Johannes Grosch, Mohammad Fadavi\\ \orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListTex{Sven Kilimann, Maximilian Harting, Daniel M. Hartl, Johannes G. Grosch, Mohammad Fadavi,\\ Christoph P. Neumann \orcidlink{0000-0002-5936-631X}}
 \cstechrepAuthorListBib{Sven Kilimann, Maximilian Harting, Daniel Hartl, Johannes Grosch, Mohammad Fadavi, Christoph P. Neumann}
 
 % Capitalization: https://capitalizemytitle.com/style/Chicago/
@@ -67,6 +67,32 @@
     url = {https://www.ieee.org/content/dam/ieee-org/ieee/web/org/conferences/Conference-template-A4.doc},
     year = {2018}
 }
+@online{aspnet,
+author = {{Daniel Roth, Rick Anderson, Shaun Luttin}},
+title = {Overview of ASP.NET Core},
+url = {https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core?view=aspnetcore-9.0},
+year = {04/21/2025}
+}
+@online{jwt,
+author = {{Michael B. Jones, John Bradley, Nat Sakimura}},
+title = {RFC 7519 - JSON Web Token (JWT)},
+url = {https://datatracker.ietf.org/doc/html/rfc7519},
+year = {May 2015}
+}
+@online{statusCodes,
+author = {{Roy T. Fielding, Julian Reschke}},
+title = {RFC 7231.6 Response Status Codes},
+url = {https://datatracker.ietf.org/doc/html/rfc7231#section-6},
+year = {June 2014}
+}
+@book{silberschatz2019database,
+title = {Database System Concepts},
+author = {Silberschatz, Abraham and Korth, Henry F. and Sudarshan, S.},
+year = {2019},
+edition = {7},
+publisher = {McGraw-Hill Education},
+isbn = {978-0-07-802215-9}
+}
 
 \end{filecontents}
 
@@ -86,15 +112,19 @@
 \@beginparpenalty=10000
 \makeatother
 
-% cf. https://ctan.org/pkg/acronym
+% cf. https://ctan.org/pkg/oonym
 % Usage:
 % singular, within sentence       = \ac{gui}
 % singular, beginning of sentence = \Ac{gui}
 % plural, within sentence         = \acp{gui}
 % plural, beginning of sentence   = \Acp{gui}
-\begin{acronym}
-    \acro{gui}[GUI]{Graphical User Interface}
-    \acro{ide}[IDE]{Integrated Development Environment}
+\begin{acronym}[ECU]
+	\acro{gui}[GUI]{Graphical User Interface}
+	\acro{ide}[IDE]{Integrated Development Environment}
+	\acro{rest}[REST]{Representational State Transfer}
+	\acro{api}[API]{Application Programming Interface}
+	\acro{jwt}[JWT]{JSON Web Token}
+	\acro{http}[HTTP]{Hypertext Transfer Protocol}
 \end{acronym}
 
 % https://www.silbentrennung24.de/
@@ -133,12 +163,44 @@ The second source that the Deep Dive Clicker drew inspiration from is \emph{The 
 
 \input{userStories/userStories}
 
+\section{Architectural Goals}
+The system should provide the user an easy to use, quick to start game experience. To provide such an experience, Deep Dive Clicker is realized as an web application. It should be able to give the user a feeling of progress, even over multiple playing sessions. To achieve this it needs a database connection.
 
 
-\section{Technology Stack}
-The framework chosen for this project is ASP.NET Core version 9. Its frontend is specified in ASP.NET Core Blazor, an open-source framework developed by Microsoft for the purpose of creating component-based web applications with HTML and CSS, using C\# as the scripting language. As all code in the front- and backend is written in .NET C\#, the project can benefit from the extensive libraries available in this framework.\\\par
+
+\section{Architecture of Deep Dive Clicker}
+
+\subsection{Technology Stack}
+The framework chosen for this project is ASP.NET Core version 9. Its frontend is built with React.js, an open-source JavaScript library developed by Meta for creating component-based, singlepage web applications.\\\par
 The application uses a PostgreSQL database for a scalable data model, which contains the player data for synchronizing multi-device usage.\\\par
-Visual Studio 2022 is used as the IDE, as it's optimized for development with .NET.
+Visual Studio 2022 is used as the IDE for the project's backend development, as it's optimized for development with .NET.
+
+\subsection{Presentation Tier}
+
+
+
+\subsection{Application Tier}
+\begin{figure*}[!htbp]
+	\includegraphics[width=\textwidth]{backend api diagram.jpg}
+	\caption{Structure of the REST-endpoints of the application tier.}
+	\label{fig:restStructure}
+\end{figure*}
+The application tier or backend is the link between the presentation---and the data tier. It's implemented in ASP.NET Core 9.0 \cite{aspnet}, and provides a RESTful API with endpoints to synchronize the database and frontend (see figure \ref{fig:restStructure}). The Representational State Transfer (REST) is a concept for stateless data transfer using the Hypertext Transfer Protocol (HTTP). As it's stateless, REST requires the client to deliver context information together with every request. The backend of the Deep Dive Clicker uses JSON Web Tokens (JWT) to authenticate the user and protect the Application Programming Interface (API) from unauthorized requests. JWTs act as temporary a key for accessing resources. They are issued by an authorization server, which in this case is attached to the application tier of this project. The tokens are issued as the response to a login request and can be used for a certain amount of time, in the Deep Dive Clicker 24h, before expiring. \cite{jwt}\par
+After successful authentication the user can send requests to the REST endpoints listed in figure \ref{fig:restStructure}. These mostly use the primary keys of the data entities, to identify the objects the request refers to (figure \ref{fig:dataModel}). As a response, the API returns a HTTP response, which contains the  requested objects or just a HTTP status, indicating whether the action was successfully executed (2xx status codes) or it was canceled for any reason (4xx status codes). \cite{statusCodes}\par
+Additionally, it includes an Simple Mail Transfer Protocol (SMTP) client for the system to send messages to the users.
+
+
+
+\subsection{Data Tier}
+\begin{figure}[!htbp]
+	\includegraphics[width=0.4\textwidth]{datamodel class diagram.jpg}
+	\caption{Data model used by entity framework in the backend.}
+	\label{fig:dataModel}
+\end{figure}
+The data model, as displayed in figure \ref{fig:dataModel}, is capable of saving any players progress. It's also designed to provide content, like the items available for purchase and the fish. This provides the possibility to provide content and game balancing updates without changing source code. The database is designed to match the 3rd normal form. \cite[p.~561]{silberschatz2019database}
+
+
+
 
 % ======== References =========
 \sloppy

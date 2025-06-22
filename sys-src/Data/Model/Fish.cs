@@ -1,7 +1,5 @@
 namespace Data.Model;
 
-using Microsoft.EntityFrameworkCore;
-
 /// <summary>
 /// Represents a fish in the database.
 /// </summary>

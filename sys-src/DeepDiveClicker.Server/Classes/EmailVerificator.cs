@@ -7,7 +7,7 @@ using DeepDiveClicker.Server.Classes.Containers;
 public static class EmailVerificator
 {
 
-    internal static string GenerateVerificationToken()
+    public static string GenerateVerificationToken()
     {
         Random random = new();
         const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -15,7 +15,7 @@ public static class EmailVerificator
         return token;
     }
 
-    internal static bool VerifyToken(EmailConfirmationContainer container, DataContext context, out string message)
+    public static bool VerifyToken(EmailConfirmationContainer container, DataContext context, out string message)
     {
         User user = context.Users.FirstOrDefault(x => x.Name == container.Username);
         if (user is not null && user.EmailVerificationToken == container.Token)

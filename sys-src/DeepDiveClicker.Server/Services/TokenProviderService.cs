@@ -5,32 +5,25 @@ using DeepDiveClicker.Server.Services.Interfaces;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using DeepDiveClicker.Server.Classes.Containers;
 
-public class TokenProviderService : ITokenProviderService
+public class TokenProviderService(JwtSettings configuration) : ITokenProviderService
 {
-    private readonly IConfiguration _configuration;
-
-    public TokenProviderService(IConfiguration configuration){
-        _configuration = configuration;
-    }
-
     public string GenerateToken(string username)
     {
-        var jwtSettings = _configuration.GetSection("Jwt");
-        var claims = new[]
-        {
+        Claim[] claims =
+        [
             new Claim(ClaimTypes.Name, username),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-        };
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"]));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        ];
+        SymmetricSecurityKey key = new (configuration.Key);
+        SigningCredentials creds = new (key, SecurityAlgorithms.HmacSha256);
 
-        var token = new JwtSecurityToken(
-            issuer: jwtSettings["Issuer"],
-            audience: jwtSettings["Audience"],
+        JwtSecurityToken token = new (
+            issuer: configuration.Issuer,
+            audience: configuration.Audience,
             claims: claims,
-            expires: DateTime.Now.AddMinutes(Convert.ToDouble(jwtSettings["DurationInMinutes"])),
+            expires: DateTime.Now.AddMinutes(configuration.DurationInMinutes),
             signingCredentials: creds
         );
 
