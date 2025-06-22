@@ -4,7 +4,8 @@ import Ocean from './component/Ocean';
 import Fish from './component/Fish';
 import type { FishType } from './type/Fish';
 import { FishSpawner } from './service/fishSpawner';
-import AdditionalDepth from './component/AdditionalDepth';
+import { API_CONFIG } from './api.config';
+import { useAuth } from './context/AuthContextType';
 
 interface SpawnedFish {
     id: number;
@@ -43,6 +44,7 @@ function App() {
     const [lastSpawnTime, setLastSpawnTime] = useState(0);
     const [recentCatch, setRecentCatch] = useState<FishType | null>(null);
     const [shopOpen, setShopOpen] = useState(false);
+    const {user} = useAuth();
     const username = 'Sven';
 
     const [shopContent, setShopContent] = useState<ShopContent>({ availableItems: [], purchasedItems: [] });
@@ -58,7 +60,7 @@ function App() {
 
     const fetchShopData = useCallback(async () => {
         try {
-            const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}`);
+            const response = await fetch(API_CONFIG.BASE_URL + `/Shop?username=${user?.username}`);
             if (!response.ok) throw new Error('Network response was not ok');
             const data: ShopContent = await response.json();
             setShopContent(data);
@@ -88,7 +90,6 @@ function App() {
 
         return () => clearInterval(incomeInterval);
     }, [totalPassiveIncome]);
-
 
     useEffect(() => {
         const handleScroll = () => setScrollY(window.scrollY);
@@ -141,7 +142,7 @@ function App() {
         }
         try {
             const response = await fetch(
-                `https://localhost:7297/Shop?username=${encodeURIComponent(username)}&itemname=${encodeURIComponent(itemName)}`,
+                API_CONFIG.BASE_URL + `/Shop?username=${user?.username}&itemname=${encodeURIComponent(itemName)}`,
                 { method: 'POST', headers: { 'Content-Type': 'application/json' } }
             );
             if (response.ok) {
@@ -165,7 +166,7 @@ function App() {
                     const syncScore = async () => {
                         try {
                             const response = await fetch(
-                                `https://localhost:7297/Score?user=${encodeURIComponent(username)}&score=${currentScore}`, // Wir senden den gesamten currentScore
+                                API_CONFIG.BASE_URL + `/Score?user=${user?.username}&score=${currentScore}`, // Wir senden den gesamten currentScore
                                 {
                                     method: 'PUT',
                                     headers: {
