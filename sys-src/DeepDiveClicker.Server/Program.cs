@@ -122,7 +122,7 @@ internal class Program
             };
             Item s4 = new()
             {
-                Name = "Submarine Level 3",
+                Name = "Submarine Level 4",
                 AdditionalDepth = 1,
                 UpgradeType = UpgradeType.DepthIncreaser,
                 UnlockRequirement = s3,
@@ -156,14 +156,14 @@ internal class Program
 
             Item b1 = new()
             {
-                Name = "Angel Level 3",
+                Name = "Bait Level 1",
                 AdditionalLifespan = 3,
                 UpgradeType = UpgradeType.Lifespan,
                 Price = 5000,
             };
             Item b2 = new()
             {
-                Name = "Angel Level 3",
+                Name = "Bait Level 2",
                 AdditionalDepth = 5,
                 UpgradeType = UpgradeType.Lifespan,
                 UnlockRequirement = b1,
@@ -171,7 +171,7 @@ internal class Program
             };
             Item b3 = new()
             {
-                Name = "Angel Level 3",
+                Name = "Bait Level 3",
                 AdditionalDepth = 10,
                 UpgradeType = UpgradeType.Lifespan,
                 UnlockRequirement = b2,
