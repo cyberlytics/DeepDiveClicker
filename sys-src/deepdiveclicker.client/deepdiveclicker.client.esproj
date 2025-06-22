@@ -11,4 +11,7 @@
   <ItemGroup>
     <Folder Include="src\service\" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include=".vscode\launch.json" />
+  </ItemGroup>
 </Project>
