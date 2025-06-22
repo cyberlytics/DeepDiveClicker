@@ -1,10 +1,10 @@
 ﻿namespace Data;
 
-using Microsoft.EntityFrameworkCore;
 using Data.Model;
+using Microsoft.EntityFrameworkCore;
 
 /// <inheritdoc/>
-public class DataContext(DbContextOptions<DataContext> options = null) : DbContext(options ?? new ())
+public class DataContext(DbContextOptions<DataContext> options = null) : DbContext(options ?? new())
 {
     /// <summary>
     /// Gets or sets the <see cref="User"/>s in the db.
