@@ -197,7 +197,7 @@ app.MapFallbackToFile("/index.html");
             Item fr1 = new()
             {
                 Name = "Fishing Rod Level 1",
-                PassiveIncome = 10,
+                PassiveIncome = 1,
                 UpgradeType = UpgradeType.PassiveIncome,
                 Price = 100,
 
@@ -205,7 +205,7 @@ app.MapFallbackToFile("/index.html");
             Item fr2 = new()
             {
                 Name = "Fishing Rod Level 2",
-                PassiveIncome = 50,
+                PassiveIncome = 5,
                 UpgradeType = UpgradeType.PassiveIncome,
                 UnlockRequirement = fr1,
                 Price = 500,
@@ -213,7 +213,7 @@ app.MapFallbackToFile("/index.html");
             Item fr3 = new()
             {
                 Name = "Fishing Rod Level 3",
-                PassiveIncome = 500,
+                PassiveIncome = 50,
                 UpgradeType = UpgradeType.PassiveIncome,
                 UnlockRequirement = fr2,
                 Price = 5000,
