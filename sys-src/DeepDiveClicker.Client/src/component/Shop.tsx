@@ -65,10 +65,10 @@ const Shop: React.FC<ShopProps> = ({ shopContent, activeShopTab, setActiveShopTa
                         </div>
                         <div>
                             {item.upgradeType === 'Lifespan'
-                                ? 'Erhöht die Zeit, in welcher die Fische sichtbar sind'
+                                ? 'Increase the duration in which fish are clickable'
                                 : item.upgradeType === 'DepthIncreaser'
-                                    ? 'Erhöht die Tiefe, in welcher man Fische tauchen kann'
-                                    : 'Generiert nebenbei Geld'}
+                                    ? 'Increase the depth in which you can fish'
+                                    : 'Generates passive income'}
                         </div>
                         <div>
                             Passive: {item.passiveIncome} • Depth: {item.additionalDepth}m
