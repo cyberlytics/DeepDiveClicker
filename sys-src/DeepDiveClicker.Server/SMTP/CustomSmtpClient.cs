@@ -19,7 +19,7 @@ public class CustomSmtpClient : SmtpClient
         : base(server, port)
     {
         Credentials = new NetworkCredential(mailAdress, password);
-        MailAdress = new (mailAdress, "DeepDiveClicker Info");
+        MailAdress = new(mailAdress, "DeepDiveClicker Info");
         EnableSsl = true;
     }
 
@@ -74,6 +74,6 @@ public class CustomSmtpClient : SmtpClient
         cc?.ForEach(x => message.CC.Add(new(x)));
         bcc?.ForEach(x => message.Bcc.Add(new(x)));
 
-        this.Send(message);
+        //this.Send(message);
     }
 }

@@ -14,6 +14,12 @@ internal static class AppSettings
     /// </summary>
     internal static string? DatabaseServer => config.GetSection("Database")["Server"];
 
+
+    /// <summary>
+    /// Gets the url to the database server.
+    /// </summary>
+    internal static string? DatabasePort => config.GetSection("Database")["Port"];
+
     /// <summary>
     /// Gets the name of the database on the database server.
     /// </summary>

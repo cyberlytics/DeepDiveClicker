@@ -1,10 +1,25 @@
+// App.tsx
+
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import './App.css';
 import Ocean from './component/Ocean';
 import Fish from './component/Fish';
 import type { FishType } from './type/Fish';
 import { FishSpawner } from './service/fishSpawner';
-import AdditionalDepth from './component/AdditionalDepth';
+import { API_CONFIG } from './api.config';
+import { useAuth } from './context/AuthContextType';
+import Shop from './component/Shop';
+import type { ShopItem } from './component/Shop';
+import {
+    PIXELS_PER_METER,
+    SCORE_SYNC_INTERVAL_MS,
+    PASSIVE_INCOME_INTERVAL_MS,
+    FISH_SPAWN_INTERVAL_MS,
+    RECENT_CATCH_DISPLAY_MS,
+    BIG_CATCH_SCORE_THRESHOLD,
+    LIFESPAN_UPGRADE_MS_PER_POINT
+} from './type/constants';
+
 
 // Interface defining the structure for a fish currently active in the game.
 interface ActiveFish {
@@ -17,37 +32,17 @@ interface ActiveFish {
     spawnTime: number;
 }
 
-// Interface for items available in the shop.
-interface ShopItem {
-    name: string;
-    price: number;
-    passiveIncome: number;
-    additionalDepth: number;
-    additionalLifespan: number;
-    upgradeType: 'Lifespan' | 'DepthIncreaser' | 'PassiveIncome';
-}
-
-// --- GAME CONFIGURATION CONSTANTS ---
-
-const PIXELS_PER_METER = 3;
-const SCORE_SYNC_INTERVAL_MS = 5000;
-const PASSIVE_INCOME_INTERVAL_MS = 1000;
-const FISH_SPAWN_INTERVAL_MS = 100;
-const RECENT_CATCH_DISPLAY_MS = 2000;
-const BIG_CATCH_SCORE_THRESHOLD = 50;
-const LIFESPAN_UPGRADE_MS_PER_POINT = 1000;
-
 function App() {
 
     const lastSentScore = useRef<number | null>(null);
 
-    const [additionalDepth, setAdditionalDepth] = useState<number>(1);
     const [fish, setFish] = useState<ActiveFish[]>([]);
     const [score, setScore] = useState(0);
     const [scrollY, setScrollY] = useState(0);
     const [lastSpawnTime, setLastSpawnTime] = useState(0);
     const [recentCatch, setRecentCatch] = useState<FishType | null>(null);
     const [shopOpen, setShopOpen] = useState(false);
+    const {user} = useAuth();
     const username = 'Sven';
 
     // State to store the shop's data, including available and purchased items.
@@ -72,7 +67,7 @@ function App() {
     // Fetches shop data and the player's initial score
     const fetchShopData = useCallback(async () => {
         try {
-            const response = await fetch(`https://localhost:7297/Shop?username=${encodeURIComponent(username)}`);
+            const response = await fetch(API_CONFIG.BASE_URL + `/Shop?username=${user?.username}`);
             if (!response.ok) throw new Error('Network response was not ok');
             const data: {
                 availableItems: ShopItem[];
@@ -163,7 +158,7 @@ function App() {
         try {
             // Send a POST request to the server to purchase the item.
             const response = await fetch(
-                `https://localhost:7297/Shop?username=${encodeURIComponent(username)}&itemname=${encodeURIComponent(itemName)}`,
+                API_CONFIG.BASE_URL + `/Shop?username=${user?.username}&itemname=${encodeURIComponent(itemName)}`,
                 { method: 'POST', headers: { 'Content-Type': 'application/json' } }
             );
             if (response.ok) {
@@ -189,7 +184,7 @@ function App() {
                         try {
                             // Send a PUT request with the total current score.
                             const response = await fetch(
-                                `https://localhost:7297/Score?user=${encodeURIComponent(username)}&score=${currentScore}`, // Wir senden den gesamten currentScore
+                                API_CONFIG.BASE_URL + `/Score?user=${user?.username}&score=${currentScore}`, // Wir senden den gesamten currentScore
                                 {
                                     method: 'PUT',
                                     headers: {
@@ -244,82 +239,12 @@ function App() {
                 {shopOpen ? 'Close Shop' : 'Open Shop'}
             </button>
             {shopOpen && (
-                <div style={{
-                    position: 'fixed', top: 80, right: 20, width: 400,
-                    zIndex: 1100, color: 'white',
-                    background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))',
-                    backdropFilter: 'blur(8px)', padding: '12px 16px',
-                    borderRadius: '12px', border: '1px solid rgba(255,255,255,0.2)',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-                    display: 'flex', flexDirection: 'column'
-                }}>
-                    <h1>Shop</h1>
-                    <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.2)', marginBottom: '10px' }}>
-                        <button
-                            onClick={() => setActiveShopTab('available')}
-                            style={{
-                                flex: 1, padding: '10px', background: activeShopTab === 'available' ? 'rgba(255,255,255,0.2)' : 'none',
-                                border: 'none', color: 'white', cursor: 'pointer', fontSize: '16px'
-                            }}>
-                            Verfügbar ({shopContent.availableItems.length})
-                        </button>
-                        <button
-                            onClick={() => setActiveShopTab('purchased')}
-                            style={{
-                                flex: 1, padding: '10px', background: activeShopTab === 'purchased' ? 'rgba(255,255,255,0.2)' : 'none',
-                                border: 'none', color: 'white', cursor: 'pointer', fontSize: '16px'
-                            }}>
-                            Gekauft ({shopContent.purchasedItems.length})
-                        </button>
-                    </div>
-
-                    <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '350px' }}>
-                        {activeShopTab === 'available' && shopContent.availableItems.map(item => (
-                            <div key={item.name} style={{
-                                padding: '12px 16px',
-                                borderRadius: '12px',
-                                border: '1px solid rgba(255,255,255,0.2)',
-                                background: 'linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5))'
-                            }}>
-                                <div style={{ fontWeight: 'bold', fontSize: 18 }}>
-                                    {item.name}
-                                </div>
-                                <div>
-                                    {item.upgradeType === 'Lifespan'
-                                        ? 'Erhöht die Zeit, in welcher die Fische sichtbar sind'
-                                        : item.upgradeType === 'DepthIncreaser'
-                                            ? 'Erhöht die Tiefe, in welcher man Fische tauchen kann'
-                                            : 'Generiert nebenbei Geld'}
-                                </div>
-                                <div>
-                                    Passive: {item.passiveIncome} • Depth: {item.additionalDepth}m
-                                </div>
-                                <button onClick={() => buyShopItem(item.name, item.price)} style={{
-                                    padding: '6px 10px',
-                                    borderRadius: '6px',
-                                    cursor: 'pointer',
-                                    marginTop: '8px'
-                                }}>
-                                    Kaufe für {item.price}
-                                </button>
-                            </div>
-                        ))}
-
-                        {activeShopTab === 'purchased' && shopContent.purchasedItems.map(item => (
-                            <div key={item.name} style={{
-                                padding: '12px 16px',
-                                borderRadius: '12px',
-                                border: '1px solid rgba(0,255,100,0.4)',
-                                background: 'linear-gradient(135deg, rgba(0,30,10,0.7), rgba(0,20,5,0.5))',
-                                opacity: 0.8
-                            }}>
-                                <div style={{ fontWeight: 'bold', fontSize: 18 }}>{item.name}</div>
-                                <div>Passive: {item.passiveIncome} • Depth: {item.additionalDepth}m</div>
-                                <div style={{ marginTop: '8px', color: '#90ee90', fontWeight: 'bold' }}>✓ Gekauft</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <Shop
+                    shopContent={shopContent}
+                    activeShopTab={activeShopTab}
+                    setActiveShopTab={setActiveShopTab}
+                    buyShopItem={buyShopItem}
+                />
             )}
 
             <div style={{

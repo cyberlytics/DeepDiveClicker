@@ -1,7 +1,7 @@
 ﻿namespace Data.Model;
 
-using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 /// <summary>
 /// Represents a User in the database.

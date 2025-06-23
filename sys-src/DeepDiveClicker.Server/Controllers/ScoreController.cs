@@ -27,3 +27,5 @@ public class ScoreController(DataContext context) : Controller
     }
 }
 
+
+
