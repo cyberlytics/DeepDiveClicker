@@ -20,9 +20,14 @@ public class AuthenticationController(IAuthenticatorService authService, ITokenP
     [HttpPost]
     public IActionResult Login([FromBody] LoginContainer content)
     {
-        if (authService.Validate(content))
+        User? user = context.Users.FirstOrDefault(x => x.Name == content.Username);
+        if (authService.Validate(content) && user?.EmailVerificationToken == null)
         {
             return Ok(new { Token = tokenService.GenerateToken(content.Username) });
+        }
+        else if(user?.EmailVerificationToken == null)
+        {
+            return StatusCode(StatusCodes.Status418ImATeapot);
         }
         else
         {
@@ -45,12 +50,21 @@ public class AuthenticationController(IAuthenticatorService authService, ITokenP
         });
         context.SaveChanges();
 
-        string verificationUrl = Request.GetDisplayUrl().Replace("/Create", "/Verify");
-        string html = string.Format(VerificationMail.VerificationHtml, verificationUrl, newUser.Username, newUser.Email, verificationToken);
+        try
+        {
+            string verificationUrl = Request.GetDisplayUrl().Replace("/Create", "/Verify");
+            string html = string.Format(VerificationMail.VerificationHtml, verificationUrl, newUser.Username, newUser.Email, verificationToken);
 
-        eMailService.SendHtml("DeepDiveClicker - E-Mail verifizieren", html, [newUser.Email]);
+            eMailService.SendHtml("DeepDiveClicker - E-Mail verifizieren", html, [newUser.Email]);
 
-        return this.StatusCode((int)HttpStatusCode.OK);
+            return this.StatusCode((int)HttpStatusCode.OK);
+        }
+        catch (Exception exc)
+        {
+            context.Users.Remove(context.Users.First(x => x.Name == newUser.Username));
+            context.SaveChanges();
+            return this.StatusCode((int)HttpStatusCode.InternalServerError);
+        }
     }
 
     [HttpPost("Verify")]

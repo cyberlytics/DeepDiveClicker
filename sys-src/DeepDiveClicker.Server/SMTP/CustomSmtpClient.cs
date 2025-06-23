@@ -74,6 +74,6 @@ public class CustomSmtpClient : SmtpClient
         cc?.ForEach(x => message.CC.Add(new(x)));
         bcc?.ForEach(x => message.Bcc.Add(new(x)));
 
-        //this.Send(message);
+        this.Send(message);
     }
 }
