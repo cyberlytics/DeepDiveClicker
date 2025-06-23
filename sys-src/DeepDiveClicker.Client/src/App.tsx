@@ -1,5 +1,3 @@
-// App.tsx
-
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import './App.css';
 import Ocean from './component/Ocean';
@@ -20,8 +18,6 @@ import {
     LIFESPAN_UPGRADE_MS_PER_POINT
 } from './type/constants';
 
-
-// Interface defining the structure for a fish currently active in the game.
 interface ActiveFish {
     id: number;
     left: number;
