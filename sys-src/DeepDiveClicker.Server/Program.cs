@@ -54,58 +54,6 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<DataContext>();
-
-    // In case there are no items, these dummy items get loaded
-    if (!context.Items.Any())
-    {
-        var firstSub = new Item
-        {
-            Name = "Dummy-U-Boot Version 1",
-            Price = 1,
-            Picture = Array.Empty<byte>(),
-            AdditionalDepth = 1,
-            PassiveIncome = 0,
-            AdditionalLifespan = 0,
-            UpgradeType = UpgradeType.DepthIncreaser
-        };
-
-        context.Items.AddRange(
-            firstSub,
-            new Item
-            {
-                Name = "Dummy-Angel",
-                Price = 1,
-                Picture = [],
-                AdditionalDepth = 0,
-                PassiveIncome = 1,
-                AdditionalLifespan = 0,
-                UpgradeType = UpgradeType.PassiveIncome
-            },
-            new Item
-            {
-                Name = "Dummy-U-Boot Version 2",
-                Price = 1,
-                Picture = [],
-                AdditionalDepth = 2,
-                PassiveIncome = 0,
-                AdditionalLifespan = 0,
-                UpgradeType = UpgradeType.DepthIncreaser,
-                UnlockRequirement = firstSub
-            },
-            new Item
-            {
-                Name = "Dummy-Lebensdauer",
-                Price = 1,
-                Picture = [],
-                AdditionalDepth = 0,
-                PassiveIncome = 0,
-                AdditionalLifespan = 30,
-                UpgradeType = UpgradeType.Lifespan
-            }
-        );
-
-        context.SaveChanges();
-    }
 }
 
 // Configure the HTTP request pipeline

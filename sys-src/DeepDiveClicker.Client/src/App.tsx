@@ -148,7 +148,7 @@ function App() {
     // Function to handle buying an item from the shop.
     const buyShopItem = async (itemName: string, itemPrice: number) => {
         if (score < itemPrice) {
-            alert("Nicht genügend Geld!");
+            alert("Not enough money!");
             return;
         }
         try {
@@ -163,10 +163,10 @@ function App() {
                 await fetchShopData();
             } else {
                 const errorText = await response.text();
-                alert(`Kauf fehlgeschlagen: ${errorText}`);
+                alert(`There was an error: ${errorText}`);
             }
         } catch {
-            alert("Ein Fehler ist aufgetreten. Bitte versuche es erneut.");
+            alert("An error has occured. Please try again.");
         }
     };
 
@@ -180,7 +180,7 @@ function App() {
                         try {
                             // Send a PUT request with the total current score.
                             const response = await fetch(
-                                API_CONFIG.BASE_URL + `/Score?user=${user?.username}&score=${currentScore}`, // Wir senden den gesamten currentScore
+                                API_CONFIG.BASE_URL + `/Score?user=${user?.username}&score=${currentScore}`, 
                                 {
                                     method: 'PUT',
                                     headers: {
