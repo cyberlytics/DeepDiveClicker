@@ -8,6 +8,10 @@ namespace DeepDiveClicker.Server.Controllers;
 [Route("[controller]")]
 public class FishController(DataContext context) : Controller
 {
+    /// <summary>
+    /// gets the fish.
+    /// </summary>
+    /// <returns>The fish.</returns>
     [HttpGet]
     public IEnumerable<Fish> GetFishs() => context.Fishs;
 }

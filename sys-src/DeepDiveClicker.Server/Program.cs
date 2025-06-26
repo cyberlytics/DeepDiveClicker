@@ -78,6 +78,11 @@ app.MapFallbackToFile("/index.html");
         app.Run();
     }
 
+    /// <summary>
+    /// Reads the jwt section from appsettings and deserializes it to an object.
+    /// </summary>
+    /// <param name="config">The configuration of the builder.</param>
+    /// <returns></returns>
     private static JwtSettings GetJwtSettings(IConfiguration config)
     {
 
@@ -85,6 +90,11 @@ app.MapFallbackToFile("/index.html");
         return new(Encoding.UTF8.GetBytes(jwtSection["Key"]), jwtSection["Issuer"], jwtSection["Audience"], Convert.ToDouble(jwtSection["DurationInMinutes"]));
     }
 
+    /// <summary>
+    /// Creates automatic dummy data for testing reasons and pushes them to db, if the appsettings are configured for it.
+    /// </summary>
+    /// <param name="context">The datacontext.</param>
+    /// <param name="config">The configuration of the builder.</param>
     private static void FillDatabase(DataContext context, IConfiguration config)
     {
         IConfigurationSection startupSection = config.GetSection("StartupOptions");

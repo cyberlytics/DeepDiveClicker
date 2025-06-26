@@ -7,7 +7,10 @@ using Microsoft.Extensions.Configuration;
 /// </summary>
 internal static class AppSettings
 {
-    private static IConfigurationRoot config = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+    /// <summary>
+    /// Aquire appsettings.json from working directory.
+    /// </summary>
+    private static readonly IConfigurationRoot config = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
 
     /// <summary>
     /// Gets the url to the database server.
