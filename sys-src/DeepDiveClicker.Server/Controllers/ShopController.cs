@@ -4,10 +4,12 @@ using Data;
 using Data.Model;
 using DeepDiveClicker.Server.Classes;
 using DeepDiveClicker.Server.Classes.Containers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("[controller]")]
+[Authorize]
 public class ShopController(DataContext context) : ControllerBase
 {
     /// <summary>

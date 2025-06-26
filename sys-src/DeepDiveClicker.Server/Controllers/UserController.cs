@@ -3,12 +3,13 @@
 using Data;
 using Data.Model;
 using DeepDiveClicker.Server.Classes.Containers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
 [ApiController]
 [Route("[controller]")]
-
+[Authorize]
 public class UserController(DataContext context) : Controller
 {
     /// <summary>
