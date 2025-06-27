@@ -16,20 +16,19 @@ public class ScoreControllerTests : TestClassBase
     }
 
     [Fact]
-    public void IncreaseScore_Should_Return_Ok_When_User_Exists()
+    public void SetScore_Should_Return_Ok_When_User_Exists()
     {
-        long initScore = this.context.Users.First(x => x.Name == "a").Score;
-        var result = this.controller.IncreaseScore("a", 10);
+        var result = this.controller.SetScore("a", 10);
         var statusResult = Assert.IsType<StatusCodeResult>(result);
         Assert.Equal((int)HttpStatusCode.OK, statusResult.StatusCode);
         var user = this.context.Users.First(x => x.Name == "a");
-        Assert.Equal(initScore + 10, user.Score);
+        Assert.Equal(10, user.Score);
     }
 
     [Fact]
-    public void IncreaseScore_Should_Return_NotFound_When_User_Does_Not_Exist()
+    public void SetScore_Should_Return_NotFound_When_User_Does_Not_Exist()
     {
-        var result = this.controller.IncreaseScore("x", 10);
+        var result = this.controller.SetScore("x", 10);
         var statusResult = Assert.IsType<StatusCodeResult>(result);
         Assert.Equal(StatusCodes.Status404NotFound, statusResult.StatusCode);
     }
