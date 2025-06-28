@@ -38,7 +38,7 @@ function App() {
     const [lastSpawnTime, setLastSpawnTime] = useState(0);
     const [recentCatch, setRecentCatch] = useState<FishType | null>(null);
     const [shopOpen, setShopOpen] = useState(false);
-    const {user} = useAuth();
+    const {user, logout} = useAuth();
     const username = 'Sven';
 
     // State to store the shop's data, including available and purchased items.
@@ -234,6 +234,7 @@ function App() {
             >
                 {shopOpen ? 'Close Shop' : 'Open Shop'}
             </button>
+            <button type='button' className='logout-button' onClick={() => {localStorage.clear(), logout()}}>Logout</button>
             {shopOpen && (
                 <Shop
                     shopContent={shopContent}
