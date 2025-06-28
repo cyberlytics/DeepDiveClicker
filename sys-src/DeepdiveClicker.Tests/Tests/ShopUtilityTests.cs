@@ -5,17 +5,18 @@ using DeepDiveClicker.Server.Controllers;
 
 public class ShopUtilityTests : TestClassBase
 {
-    private readonly ShopController controller;
+    private ShopController controller;
 
-    public ShopUtilityTests()
-        : base()
+    protected override void InitServices()
     {
-            this.controller = new(this.context);
+        base.InitServices();
+        this.controller = new(this.context);
     }
 
     [Fact]
     public void Shop_For_New_User_Loads_Correctly()
     {
+        InitServices();
         var dto = ShopBuilder.BuildShopContent(this.context, this.context.Users.First(x => x.Name == "d"));
 
         Assert.True(this.context.Items.Where(x => x.UnlockRequirement == null).All(x => dto.AvailableItems.Contains(x)));
@@ -25,6 +26,7 @@ public class ShopUtilityTests : TestClassBase
     [Fact]
     public void Shop_With_All_Purchased_Items_Loads_Correctly()
     {
+        InitServices();
         foreach (var item in this.context.Items)
             try { this.controller.BuyItem("a", item.Name); } catch { }
         var user = this.context.Users.First(x => x.Name == "a");
@@ -37,6 +39,7 @@ public class ShopUtilityTests : TestClassBase
     [Fact]
     public void Purchase_When_User_Is_Broke()
     {
+        InitServices();
         var user = this.context.Users.First(x => x.Name == "b");
         try { this.controller.BuyItem(user.Name, "a"); } catch { }
         Assert.True(user.Score > 0, "Money was removed when the user doesnt have enough.");
@@ -46,6 +49,7 @@ public class ShopUtilityTests : TestClassBase
     [Fact]
     public void Purchase_Item_Twice()
     {
+        InitServices();
         var user = this.context.Users.First(x => x.Name == "c");
         long score = user.Score;
         try { this.controller.BuyItem(user.Name, "d"); } catch { }

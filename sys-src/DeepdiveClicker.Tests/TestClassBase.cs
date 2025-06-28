@@ -6,29 +6,26 @@ using DeepDiveClicker.Server.Services;
 using System.Text;
 public abstract class TestClassBase
 {
-    protected readonly TestingContext context;
-    protected readonly AuthenticatorService authenticatorService;
-    protected readonly TokenProviderService tokenService;
+    protected TestingContext context;
+    protected AuthenticatorService authenticatorService;
+    protected TokenProviderService tokenService;
 
-    protected TestClassBase()
+    protected virtual void InitServices()
     {
         context = new();
         authenticatorService = new(context);
-        tokenService = new(new JwtSettings(Encoding.UTF8.GetBytes("Hello World"), "DeepDiveClicker", "Gamer", 1440));
-        InitDb();
-    }
-
-    private void InitDb()
-    {
+        tokenService = new(new JwtSettings(Encoding.UTF8.GetBytes("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"), "DeepDiveClicker", "Gamer", 1440));
         try
         {
             this.context.Users.AddRange(
-                    new() { Name = "a", Password = this.authenticatorService.Encrypt("passwort1"), Score = 500 },
+                    new() { Name = "a", Password = this.authenticatorService.Encrypt("passwort1"), Score = 500, Email = "abc" },
                     new() { Name = "b", Password = this.authenticatorService.Encrypt("passwort2"), Score = 3 },
                     new() { Name = "c", Password = this.authenticatorService.Encrypt("passwort3"), Score = 500 },
                     new() { Name = "d", Password = this.authenticatorService.Encrypt("passwort4"), Score = 500 }
                     );
             this.context.SaveChanges();
+
+            this.context.Fishs.AddRange(new(), new(), new());
         }
         catch { }
 
@@ -43,5 +40,12 @@ public abstract class TestClassBase
             this.context.SaveChanges();
         }
         catch { }
+    }
+
+    internal static string GenerateRandomString(int lenght)
+    {
+        Random random = new();
+        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        return new([.. Enumerable.Repeat(chars, lenght).Select(s => s[random.Next(s.Length)])]);
     }
 }

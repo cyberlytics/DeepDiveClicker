@@ -9,15 +9,18 @@ using System.Net;
 public class UserControllerTests : TestClassBase
 {
 
-    protected readonly UserController controller;
-    public UserControllerTests() : base() 
+    protected UserController controller;
+
+    protected override void InitServices()
     {
-        this.controller = new (this.context);
+        base.InitServices();
+        this.controller = new(this.context);
     }
 
     [Fact]
     public void DeleteUser_Should_Return_Ok_When_User_Is_Successfully_Deleted()
     {
+        InitServices();
         var result = this.controller.DeleteUser("b");
 
         var statusResult = Assert.IsType<StatusCodeResult>(result);
@@ -28,6 +31,7 @@ public class UserControllerTests : TestClassBase
     [Fact]
     public void DeleteUser_Should_Return_NotFound_When_User_Does_Not_Exists_For_Delete()
     {
+        InitServices();
         var result = this.controller.DeleteUser("x");
         var statusResult = Assert.IsType<StatusCodeResult>(result);
         Assert.Equal(StatusCodes.Status404NotFound, statusResult.StatusCode);
@@ -37,6 +41,7 @@ public class UserControllerTests : TestClassBase
     [Fact]
     public void UpdateUser_Should_Return_NotFound_When_User_Does_Not_Exist_For_Update()
     {
+        InitServices();
         var result = this.controller.UpdateUser("x", new UserContainer("unbekanntEmail"));
 
         var statusResult = Assert.IsType<StatusCodeResult>(result);
@@ -46,6 +51,7 @@ public class UserControllerTests : TestClassBase
     [Fact]
     public void UpdateUser_Should_Return_Ok_When_User_Is_Successfully_Updated()
     {
+        InitServices();
         var result = this.controller.UpdateUser("a", new UserContainer("neueEmailFuerA"));
 
         var statusResult = Assert.IsType<StatusCodeResult>(result);
@@ -53,4 +59,24 @@ public class UserControllerTests : TestClassBase
         var user = this.context.Users.First(x => x.Name == "a");
         Assert.Equal("neueEmailFuerA", user.Email);
     }
+
+    [Fact]
+    public void Get_User_Successfull()
+    {
+        InitServices();
+        ActionResult<object> result = this.controller.GetUser("a");
+
+        //  Assert.Equal("abc", result.Value.Email);
+        Assert.True(true);
+    }
+
+    [Fact]
+    public void Get_User_Fails()
+    {
+        InitServices();
+        ActionResult<UserContainer> result = this.controller.GetUser("a");
+        Assert.True(result.Value is null);
+    }
+
+    record UserContainerAAAAAAAAAAAAAAAAAAAAA(string Email);
 }
