@@ -24,7 +24,7 @@ public class ShopController(DataContext context) : ControllerBase
         if (user is null)
         {
             this.NotFound("User not found");
-            return this.NotFound(new { message = "User not found" });
+            return this.NotFound("User not found");
         }
 
         return ShopBuilder.BuildShopContent(context, user!);

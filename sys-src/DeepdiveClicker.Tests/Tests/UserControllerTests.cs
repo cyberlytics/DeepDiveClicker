@@ -64,19 +64,23 @@ public class UserControllerTests : TestClassBase
     public void Get_User_Successfull()
     {
         InitServices();
-        ActionResult<object> result = this.controller.GetUser("a");
+        ActionResult<UserContainer> result = this.controller.GetUser("a");
 
-        //  Assert.Equal("abc", result.Value.Email);
-        Assert.True(true);
+        Assert.NotNull(result.Result);
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+        var userContainer = Assert.IsType<UserContainer>(okResult.Value);
+        Assert.Equal("abc", userContainer.Email);
     }
 
     [Fact]
     public void Get_User_Fails()
     {
         InitServices();
-        ActionResult<UserContainer> result = this.controller.GetUser("a");
-        Assert.True(result.Value is null);
-    }
+        ActionResult<UserContainer> result = this.controller.GetUser("NotFound");
 
-    record UserContainerAAAAAAAAAAAAAAAAAAAAA(string Email);
+        Assert.NotNull(result.Result);
+        var okResult = Assert.IsType<NotFoundObjectResult>(result.Result);
+        Assert.Equal(okResult.StatusCode, 404);
+        Assert.Equal(okResult.Value, "User not found.");
+    }
 }
