@@ -46,7 +46,7 @@ export class ApiService {
     });
 
     if (!response.ok) {
-      throw new Error(await response.text() || 'Request failed');
+      return response.text();
     }
 
     const text = await response.text();
