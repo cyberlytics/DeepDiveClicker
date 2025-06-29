@@ -169,7 +169,7 @@ function App() {
     return (
         <div>
             <button
-                onClick={() => setShopOpen(!shopOpen)}
+                onClick={() => { setShopOpen(!shopOpen), fetchShopData() } }
                 className="shop-toggle"
                 style={{
                     position: 'fixed',
