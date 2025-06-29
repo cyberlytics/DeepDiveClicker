@@ -18,13 +18,14 @@ npm run build
 ```
 
 ### Backend
-The backend is developed as ASP.NET Core Web API with an Entity Framework connection to a PostgreSQL database. 
-In order to start the backend you go to the directory `sys-src/DeepDiveClicker.Client` and execute the following bash commands
+The backend is developed as an ASP.NET Core Web API with an Entity Framework connection to a PostgreSQL database. 
+In order to start the backend you navigate to the directory `sys-src/DeepDiveClicker.Client` and execute the following bash commands
 ```
 dotnet restore
 dotnet build
 dotnet run
 ```
+In addition, you should also configure the database. A follow-along tutorial is specified in the _how to database.md_ file.
 
 ## Support
 For support you can contact [Sven Kiliman](mailto:s.kilimann@oth-aw.de) or [Daniel M. Hartl](mailto:d.hartl@oth-aw.de).
@@ -44,7 +45,7 @@ We're open for contributions.
 ## Authors and acknowledgment
 We greatly appreciate the mentorship and guidance of [Prof. Dr.-Ing. Christoph P. Neumann](mailto:c.neumann@oth-aw.de).
 
-The members of the development team are [Sven Kiliman](mailto:s.kilimann@oth-aw.de), [Daniel M. Hartl](mailto:d.hartl@oth-aw.de), [Johannes G. Grosch](mailto:j.grosch@oth-aw.de) & [Mohammad Fadavi](mailto:m.fadavi@oth-aw.de)
+The members of the development team are [Sven Kiliman](mailto:s.kilimann@oth-aw.de), [Daniel M. Hartl](mailto:d.hartl@oth-aw.de), [Johannes G. Grosch](mailto:j.grosch@oth-aw.de) and [Mohammad Fadavi](mailto:m.fadavi@oth-aw.de)
 
 ## License
 MIT License
