@@ -79,8 +79,6 @@ public class AuthenticationUtilityTests : TestClassBase
     [Fact]
     public void Login_Succeeds()
     {
-
-
         InitServices();
         var result = this.controller.Login(new LoginContainer("a", "passwort1"));
         var statusResult = Assert.IsType<OkObjectResult>(result);

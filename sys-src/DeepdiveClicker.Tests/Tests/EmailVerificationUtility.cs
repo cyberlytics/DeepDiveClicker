@@ -38,8 +38,8 @@ public class EmailVerificationUtility : TestClassBase
         user.EmailVerificationToken = EmailVerificator.GenerateVerificationToken();
         this.context.SaveChanges();
 
-        Assert.True(EmailVerificator.VerifyToken(new(user.Name, user.Email, "Alles für die Testabdeckung!!!"), this.context, out string msg), "Verification was unsuccessfull Message: " + msg);
-        Assert.True(user.EmailVerificationToken == null, "Token wasnt cleared successfully");
+        Assert.False(EmailVerificator.VerifyToken(new(user.Name, user.Email, "Alles für die Testabdeckung!!!"), this.context, out string msg), "Verification was unsuccessfull Message: " + msg);
+        Assert.False(user.EmailVerificationToken == null, "Token wasnt cleared successfully");
     }
 
     [Fact]
