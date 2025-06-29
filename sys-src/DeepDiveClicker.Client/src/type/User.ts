@@ -1,17 +1,15 @@
 export interface Upgrade {
   id: string;
   name: string;
+  price: number;
   level: number;
   baseCost: number;
 }
 
 export interface User {
   id: string;
-  username: string;
+  name: string;
   email: string;
-  highScore: number;
-  currentScore: number;
-  upgrades: Upgrade[];
-  createdAt: string;
-  lastLoginAt: string;
+  score: number;
+  items: Upgrade[];
 }

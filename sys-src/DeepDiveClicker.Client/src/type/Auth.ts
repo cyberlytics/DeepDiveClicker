@@ -12,6 +12,13 @@ export interface AuthResponse {
   error?: string;
 }
 
+export interface LoginResponse {
+  success: boolean;
+  user?: User;
+  token?: string;
+  error?: string;
+}
+
 export interface UpdateUserRequest {
   highScore?: number;
   currentScore?: number;
