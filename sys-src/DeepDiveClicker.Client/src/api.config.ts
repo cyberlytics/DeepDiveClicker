@@ -4,6 +4,9 @@ export const API_CONFIG = {
     CREATE_USER: '/Authentication/Create',
     LOGIN: '/Authentication',
     VERIFY_TOKEN: '/Authentication/Verify',
-    
+    SHOP: '/Shop',
+    SCORE: '/Score',
+    USER_PROFILE: '/User/Profile',
+    LEADERBOARD: '/Leaderboard'
   }
 };
