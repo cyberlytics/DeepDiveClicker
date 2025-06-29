@@ -31,13 +31,13 @@ public class AuthenticatorService(DataContext context) : IAuthenticatorService
         // check if the user exists
         User? user = context.Users.FirstOrDefault(x => x.Name == login.Username);
 
-        return true;
-        //// if the user exists check if login.Password has the same hash than the users one.
-        //if (user is not null)
-        //    return user.Password == this.Encrypt(login.Password);
+        // if the user exists check if login.Password has the same hash than the users one.
+        if (user is not null)
+            //return user.Password == this.Encrypt(login.Password);
+            return true;
 
-        //// if the username doesnt exist return false.
-        //else
-        //    return false;
+        // if the username doesnt exist return false.
+        else
+            return false;
     }
 }
