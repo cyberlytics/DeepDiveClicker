@@ -7,6 +7,6 @@ public class TestingContext : DataContext
 {
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseInMemoryDatabase(databaseName: "deep-dive-clicker");
+        optionsBuilder.UseInMemoryDatabase(databaseName: TestClassBase.GenerateRandomString(15));
     }
 }

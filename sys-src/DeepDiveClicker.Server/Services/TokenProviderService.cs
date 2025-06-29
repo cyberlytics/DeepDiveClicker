@@ -9,6 +9,11 @@ using DeepDiveClicker.Server.Classes.Containers;
 
 public class TokenProviderService(JwtSettings configuration) : ITokenProviderService
 {
+    /// <summary>
+    /// Generates a jwt valid for 1day.
+    /// </summary>
+    /// <param name="username">The username to add to the claims.</param>
+    /// <returns>the tolen.</returns>
     public string GenerateToken(string username)
     {
         Claim[] claims =

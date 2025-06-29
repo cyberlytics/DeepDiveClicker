@@ -19,7 +19,7 @@ public class CustomSmtpClient : SmtpClient
         : base(server, port)
     {
         Credentials = new NetworkCredential(mailAdress, password);
-        MailAdress = new (mailAdress, "DeepDiveClicker Info");
+        MailAdress = new(mailAdress, "DeepDiveClicker Info");
         EnableSsl = true;
     }
 

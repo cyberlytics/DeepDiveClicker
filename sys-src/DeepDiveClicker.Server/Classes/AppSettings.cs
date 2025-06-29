@@ -7,12 +7,21 @@ using Microsoft.Extensions.Configuration;
 /// </summary>
 internal static class AppSettings
 {
-    private static IConfigurationRoot config = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
+    /// <summary>
+    /// Aquire appsettings.json from working directory.
+    /// </summary>
+    private static readonly IConfigurationRoot config = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
 
     /// <summary>
     /// Gets the url to the database server.
     /// </summary>
     internal static string? DatabaseServer => config.GetSection("Database")["Server"];
+
+
+    /// <summary>
+    /// Gets the url to the database server.
+    /// </summary>
+    internal static string? DatabasePort => config.GetSection("Database")["Port"];
 
     /// <summary>
     /// Gets the name of the database on the database server.
