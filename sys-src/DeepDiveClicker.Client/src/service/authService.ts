@@ -76,7 +76,7 @@ export class AuthService {
                 body: JSON.stringify({
                     username,
                     email,
-                    password: "123456789"
+                    password: ""
                 })
             });
 

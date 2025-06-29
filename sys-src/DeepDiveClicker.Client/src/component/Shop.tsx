@@ -40,7 +40,7 @@ const Shop: React.FC<ShopProps> = ({ shopContent, activeShopTab, setActiveShopTa
                         flex: 1, padding: '10px', background: activeShopTab === 'available' ? 'rgba(255,255,255,0.2)' : 'none',
                         border: 'none', color: 'white', cursor: 'pointer', fontSize: '16px'
                     }}>
-                    Verfügbar ({shopContent.availableItems.length})
+                    Available ({shopContent.availableItems.length})
                 </button>
                 <button
                     onClick={() => setActiveShopTab('purchased')}
@@ -48,7 +48,7 @@ const Shop: React.FC<ShopProps> = ({ shopContent, activeShopTab, setActiveShopTa
                         flex: 1, padding: '10px', background: activeShopTab === 'purchased' ? 'rgba(255,255,255,0.2)' : 'none',
                         border: 'none', color: 'white', cursor: 'pointer', fontSize: '16px'
                     }}>
-                    Gekauft ({shopContent.purchasedItems.length})
+                    Purchased ({shopContent.purchasedItems.length})
                 </button>
             </div>
 
@@ -79,7 +79,7 @@ const Shop: React.FC<ShopProps> = ({ shopContent, activeShopTab, setActiveShopTa
                             cursor: 'pointer',
                             marginTop: '8px'
                         }}>
-                            Kaufe für {item.price}
+                            Purchase for {item.price}
                         </button>
                     </div>
                 ))}
@@ -94,7 +94,7 @@ const Shop: React.FC<ShopProps> = ({ shopContent, activeShopTab, setActiveShopTa
                     }}>
                         <div style={{ fontWeight: 'bold', fontSize: 18 }}>{item.name}</div>
                         <div>Passive: {item.passiveIncome} • Depth: {item.additionalDepth}m</div>
-                        <div style={{ marginTop: '8px', color: '#90ee90', fontWeight: 'bold' }}>✓ Gekauft</div>
+                        <div style={{ marginTop: '8px', color: '#90ee90', fontWeight: 'bold' }}>✓ Purchased</div>
                     </div>
                 ))}
             </div>

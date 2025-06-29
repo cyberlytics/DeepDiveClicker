@@ -127,10 +127,12 @@ function App() {
     }, []);
 
     const buyShopItem = async (itemName: string, itemPrice: number) => {
-        if (user  && user?.score < itemPrice) {
-            alert("Not enough money!");
-            return;
-        }
+        //if (user && user?.score < itemPrice) {
+        //    console.log(user)
+        //    console.log(itemPrice)
+        //    alert("Not enough money!");
+        //    return;
+        //}
 
         try {
             await buyItem(itemName);
