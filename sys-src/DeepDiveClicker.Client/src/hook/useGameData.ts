@@ -14,14 +14,14 @@ export const useGameData = () => {
   const fetchShopData = useCallback(async () => {
     if (!user?.name) return;
     
-    setLoading(true);
+    // setLoading(true);
     try {
       const data = await GameService.getShopData(user.name);
       setShopContent(data);
     } catch (error) {
       console.error('Failed to fetch shop data:', error);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   }, [user?.name]);
 
