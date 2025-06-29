@@ -4,7 +4,9 @@ using DeepDiveClicker.Server.Classes;
 using DeepDiveClicker.Server.Classes.Containers;
 using DeepDiveClicker.Server.Services;
 using DeepDiveClicker.Server.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -17,7 +19,26 @@ internal class Program
         // Add services to the container.
         builder.Services.AddControllers().AddJsonOptions(o =>
             o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        // Add services to the container.
+        builder.Services.AddControllers().AddJsonOptions(o =>
+            o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+        // CORS Configuration - Single, comprehensive setup
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("AllowReactApp", policy =>
+            {
+                policy.WithOrigins(
+                        "http://localhost:3000",
+                        "http://localhost:5173",
+                        "http://localhost:56336",
+                        "http://localhost:56337",
+                        "http://localhost:58988"
+                      )
+                      .AllowAnyHeader()
+                      .AllowAnyMethod();
+            });
+        });
         // CORS Configuration - Single, comprehensive setup
         builder.Services.AddCors(options =>
         {
@@ -39,10 +60,14 @@ internal class Program
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
+        var jwtSettings = GetJwtSettings(builder.Configuration);
+
         builder.Services.AddDbContext<DataContext>(o => o.UseLazyLoadingProxies().UseNpgsql(AppSettings.DatabaseConnectionString));
         builder.Services.AddScoped<IAuthenticatorService, AuthenticatorService>();
-        builder.Services.AddScoped<ITokenProviderService, TokenProviderService>(x => new TokenProviderService(GetJwtSettings(builder.Configuration)));
+        builder.Services.AddScoped<ITokenProviderService, TokenProviderService>(x => new TokenProviderService(jwtSettings));
         builder.Services.AddScoped<IEMailService, EMailService>();
+
+        ConfigureAuthorization(builder, jwtSettings);
 
         WebApplication app = builder.Build();
 
@@ -59,7 +84,15 @@ internal class Program
         // Configure the HTTP request pipeline
         app.UseDefaultFiles();
         app.UseStaticFiles();
+        // Configure the HTTP request pipeline
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
 
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseSwagger();
+            app.UseSwaggerUI();
+        }
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();
@@ -71,7 +104,11 @@ internal class Program
 
         app.UseHttpsRedirection();
         app.UseAuthorization();
+        app.UseHttpsRedirection();
+        app.UseAuthorization();
 
+        app.MapControllers();
+        app.MapFallbackToFile("/index.html");
         app.MapControllers();
         app.MapFallbackToFile("/index.html");
 
@@ -88,6 +125,41 @@ internal class Program
 
         IConfigurationSection jwtSection = config.GetSection("Jwt");
         return new(Encoding.UTF8.GetBytes(jwtSection["Key"]), jwtSection["Issuer"], jwtSection["Audience"], Convert.ToDouble(jwtSection["DurationInMinutes"]));
+    }
+
+    /// <summary>
+    /// Configures the authService.
+    /// </summary>
+    /// <param name="builder">The builder of the server.</param>
+    /// <param name="jwtSettings">The jwt configuration from the appsettings.</param>
+    private static void ConfigureAuthorization(WebApplicationBuilder builder, JwtSettings jwtSettings)
+    {
+        builder.Services.AddAuthentication(cfg =>
+        {
+            // configure default authentication schemes.
+            cfg.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            cfg.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            cfg.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+        }).AddJwtBearer(x =>
+        {
+            // if in debug allow http requests without encryption.
+#if DEBUG
+            x.RequireHttpsMetadata = false;
+#endif
+            x.SaveToken = false;
+
+            // configure which parameters should be checked upon validation.
+            x.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(jwtSettings.Key),
+                ValidateIssuer = true,
+                ValidIssuer = jwtSettings.Issuer,
+                ValidateAudience = true,
+                ValidAudience = jwtSettings.Audience,
+                ClockSkew = TimeSpan.Zero
+            };
+        });
     }
 
     /// <summary>

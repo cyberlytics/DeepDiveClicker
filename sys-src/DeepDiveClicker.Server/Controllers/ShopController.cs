@@ -4,10 +4,12 @@ using Data;
 using Data.Model;
 using DeepDiveClicker.Server.Classes;
 using DeepDiveClicker.Server.Classes.Containers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("[controller]")]
+[Authorize]
 public class ShopController(DataContext context) : ControllerBase
 {
     /// <summary>
@@ -22,7 +24,7 @@ public class ShopController(DataContext context) : ControllerBase
         if (user is null)
         {
             this.NotFound("User not found");
-            return this.NotFound(new { message = "User not found" });
+            return this.NotFound("User not found");
         }
 
         return ShopBuilder.BuildShopContent(context, user!);

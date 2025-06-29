@@ -2,12 +2,13 @@
 
 using Data;
 using Data.Model;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
 [ApiController]
 [Route("[controller]")]
-
+[Authorize]
 public class ScoreController(DataContext context) : Controller
 {
     /// <summary>
