@@ -176,19 +176,19 @@ internal class Program
                 new()
                 {
                     Name = "Tick",
-                    Password = authService.Encrypt("123456789"),
+                    Password = authService.Encrypt(""),
                     Score = 10000,
                 },
                 new()
                 {
                     Name = "Trick",
-                    Password = authService.Encrypt("123456789"),
+                    Password = authService.Encrypt(""),
                     Score = 100000,
                 },
                 new()
                 {
                     Name = "Track",
-                    Password = authService.Encrypt("123456789"),
+                    Password = authService.Encrypt(""),
                     Score = 1000000,
                 });
 
