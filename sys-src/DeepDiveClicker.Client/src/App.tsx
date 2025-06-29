@@ -17,6 +17,8 @@ import {
     BIG_CATCH_SCORE_THRESHOLD,
     LIFESPAN_UPGRADE_MS_PER_POINT
 } from './type/constants';
+import { useGameData } from './hook/useGameData';
+import { useScoreSync } from './hook/useScoreSync';
 
 interface ActiveFish {
     id: number;
@@ -29,92 +31,67 @@ interface ActiveFish {
 }
 
 function App() {
-
-    const lastSentScore = useRef<number | null>(null);
+    const { user, logout } = useAuth();
+    const { shopContent, loading, buyItem, fetchShopData } = useGameData();
 
     const [fish, setFish] = useState<ActiveFish[]>([]);
-    const [score, setScore] = useState(0);
+    const [score, setScore] = useState(user?.score || 0);
     const [scrollY, setScrollY] = useState(0);
     const [lastSpawnTime, setLastSpawnTime] = useState(0);
     const [recentCatch, setRecentCatch] = useState<FishType | null>(null);
     const [shopOpen, setShopOpen] = useState(false);
-    const {user, logout} = useAuth();
-    const username = 'Sven';
-
-    // State to store the shop's data, including available and purchased items.
-    const [shopContent, setShopContent] = useState<{
-        availableItems: ShopItem[];
-        purchasedItems: ShopItem[];
-        currentScore?: number;
-    }>({ availableItems: [], purchasedItems: [] });
     const [activeShopTab, setActiveShopTab] = useState<'available' | 'purchased'>('available');
 
-    // Calculates the total passive income from all purchased items.
-    // `useMemo` ensures this is only recalculated when the list of purchased items changes.
+    // Sync score with server
+    useScoreSync(score);
+
+    // Update score when shop data loads
+    useEffect(() => {
+        if (shopContent.currentScore !== undefined) {
+            setScore(shopContent.currentScore);
+        }
+    }, [shopContent.currentScore]);
+
     const totalPassiveIncome = useMemo(() => {
-        return shopContent.purchasedItems.reduce((sum, item) => sum + item.passiveIncome, 0);
+        return shopContent.purchasedItems.reduce((sum: number, item: ShopItem) => sum + item.passiveIncome, 0);
     }, [shopContent.purchasedItems]);
 
-    // Calculates the total lifespan bonus from all purchased items.
     const totalAdditionalLifespan = useMemo(() => {
-        return shopContent.purchasedItems.reduce((sum, item) => sum + item.additionalLifespan, 0);
+        return shopContent.purchasedItems.reduce(
+            (sum: number, item: ShopItem) => sum + item.additionalLifespan,
+            0
+        );
     }, [shopContent.purchasedItems]);
 
-    // Fetches shop data and the player's initial score
-    const fetchShopData = useCallback(async () => {
-        try {
-            const response = await fetch(API_CONFIG.BASE_URL + `/Shop?username=${user?.username}`);
-            if (!response.ok) throw new Error('Network response was not ok');
-            const data: {
-                availableItems: ShopItem[];
-                purchasedItems: ShopItem[];
-                currentScore?: number;
-            } = await response.json();
-            setShopContent(data);
-            // If the server provides a score, update the local score state.
-            if (data.currentScore !== undefined) {
-                setScore(data.currentScore);
-                lastSentScore.current = data.currentScore;
-
-                console.log(`Initial score loaded from server: ${data.currentScore}`);
-            }
-        } catch (error) {
-            console.error("Failed to fetch shop items:", error);
-        }
-    }, [username]);
-
+    // Passive income
     useEffect(() => {
-        fetchShopData();
-    }, [fetchShopData]);
+        if (totalPassiveIncome === 0) return;
 
-    // Effect to handle passive income generation.
-    useEffect(() => {
-        if (totalPassiveIncome === 0) {
-            return;
-        }
-
-        const incomeInterval = setInterval(() => {
-            setScore(prevScore => prevScore + totalPassiveIncome);
+        const interval = setInterval(() => {
+            setScore(prev => prev + totalPassiveIncome);
         }, PASSIVE_INCOME_INTERVAL_MS);
 
-        return () => clearInterval(incomeInterval);
+        return () => clearInterval(interval);
     }, [totalPassiveIncome]);
 
-    // Effect to spawn fish
+    // Scroll handling
     useEffect(() => {
         const handleScroll = () => setScrollY(window.scrollY);
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
+    // Fish spawning
     useEffect(() => {
         const spawnInterval = setInterval(() => {
             const now = Date.now();
             const vh = window.innerHeight;
             const vw = window.innerWidth;
+
             if (FishSpawner.shouldSpawnFish(scrollY, vh, lastSpawnTime, now)) {
                 const type = FishSpawner.selectFishType(scrollY, vh);
                 if (!type) return;
+
                 const pos = FishSpawner.generateFishPosition(scrollY, vh, vw, type);
                 const newFish: ActiveFish = {
                     id: now + Math.random(),
@@ -125,99 +102,68 @@ function App() {
                     fishType: type,
                     spawnTime: now
                 };
+
                 setFish(prev => [...prev, newFish]);
                 setLastSpawnTime(now);
+
                 const lifespan = FishSpawner.getFishLifespan(type) + (totalAdditionalLifespan * LIFESPAN_UPGRADE_MS_PER_POINT);
                 setTimeout(() => {
                     setFish(prev => prev.filter(f => f.id !== newFish.id));
                 }, lifespan);
             }
         }, FISH_SPAWN_INTERVAL_MS);
+
         return () => clearInterval(spawnInterval);
     }, [scrollY, lastSpawnTime, totalAdditionalLifespan]);
 
     const handleFishClick = useCallback((fishId: number, fishType: FishType) => {
         setFish(prev => prev.filter(f => f.id !== fishId));
         setScore(prev => prev + fishType.score);
+
         if (fishType.score >= BIG_CATCH_SCORE_THRESHOLD) {
             setRecentCatch(fishType);
             setTimeout(() => setRecentCatch(null), RECENT_CATCH_DISPLAY_MS);
         }
     }, []);
 
-    // Function to handle buying an item from the shop.
     const buyShopItem = async (itemName: string, itemPrice: number) => {
-        if (score < itemPrice) {
+        const serverScore = shopContent.currentScore || 0;
+        if (serverScore < itemPrice) {
             alert("Not enough money!");
             return;
         }
+
         try {
-            // Send a POST request to the server to purchase the item.
-            const response = await fetch(
-                API_CONFIG.BASE_URL + `/Shop?username=${user?.username}&itemname=${encodeURIComponent(itemName)}`,
-                { method: 'POST', headers: { 'Content-Type': 'application/json' } }
-            );
-            if (response.ok) {
-                setScore(prev => prev - itemPrice);
-                setActiveShopTab('available');
-                await fetchShopData();
-            } else {
-                const errorText = await response.text();
-                alert(`There was an error: ${errorText}`);
-            }
-        } catch {
-            alert("An error has occured. Please try again.");
+            await buyItem(itemName);
+            // Refresh shop data to get updated score
+            await fetchShopData();
+            setActiveShopTab('available');
+        } catch (error) {
+            alert("Purchase failed. Please try again.");
         }
     };
 
-    // Effect to periodically sync the player's total score with the backend.
-    useEffect(() => {
-        const syncInterval = setInterval(() => {
-            setScore(currentScore => {
-                if (currentScore !== lastSentScore.current && username) {
-
-                    const syncScore = async () => {
-                        try {
-                            // Send a PUT request with the total current score.
-                            const response = await fetch(
-                                API_CONFIG.BASE_URL + `/Score?user=${user?.username}&score=${currentScore}`, 
-                                {
-                                    method: 'PUT',
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    }
-                                }
-                            );
-
-                            if (response.ok) {
-                                lastSentScore.current = currentScore;
-                                console.log('Total score synced successfully.');
-                            } else {
-                                console.error('Failed to sync total score:', response.statusText);
-                            }
-                        } catch (error) {
-                            console.error('Error while syncing total score:', error);
-                        }
-                    };
-
-                    syncScore();
-                }
-
-                return currentScore;
-            });
-        }, SCORE_SYNC_INTERVAL_MS);
-
-        // Cleanup function: clear the interval.
-        return () => clearInterval(syncInterval);
-
-    }, [username]);
-
-    // Calculate the total depth level available to the player based on purchased upgrades.
     const depthLevel = 1 + shopContent.purchasedItems
-        .reduce((sum, item) => sum + item.additionalDepth, 0);
+        .reduce((sum: number, item: ShopItem) => sum + item.additionalDepth, 0);
 
     const currentZone = FishSpawner.getCurrentZoneName(scrollY);
     const depthMeters = Math.floor(scrollY / PIXELS_PER_METER);
+
+    if (loading) {
+        return (
+            <div style={{
+                minHeight: '100vh',
+                background: 'linear-gradient(to bottom, #3b82f6, #1e40af)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'white',
+                fontSize: '24px'
+            }}>
+                Loading...
+            </div>
+        );
+    }
 
     return (
         <div>
@@ -234,7 +180,7 @@ function App() {
             >
                 {shopOpen ? 'Close Shop' : 'Open Shop'}
             </button>
-            <button type='button' className='logout-button' onClick={() => {localStorage.clear(), logout()}}>Logout</button>
+            <button type='button' className='logout-button' onClick={() => { localStorage.clear(), logout() }}>Logout</button>
             {shopOpen && (
                 <Shop
                     shopContent={shopContent}

@@ -82,7 +82,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     };
 
     const updateHighScore = async (score: number): Promise<void> => {
-        if (!user || score <= user.highScore) return;
+        if (!user || score <= user.score) return;
 
         try {
             const result = await AuthService.updateUser({ highScore: score });
