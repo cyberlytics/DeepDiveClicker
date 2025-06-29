@@ -27,7 +27,17 @@ public class AuthenticationController(IAuthenticatorService authService, ITokenP
 
         // if the credentials are valid and the email is verificated return a jwt
         if (authService.Validate(content) && user?.EmailVerificationToken == null)
-            return Ok(new { Token = tokenService.GenerateToken(content.Username) });
+            return Ok(new
+            {
+                Token = tokenService.GenerateToken(content.Username),
+                User = new
+                {
+                    user.Name,
+                    user.Email,
+                    user.Score,
+                    user.Items,
+                }
+            });
 
         // if the credentials are wrong return 418
         else if (user?.EmailVerificationToken == null)
