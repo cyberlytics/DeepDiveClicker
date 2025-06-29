@@ -127,8 +127,7 @@ function App() {
     }, []);
 
     const buyShopItem = async (itemName: string, itemPrice: number) => {
-        const serverScore = shopContent.currentScore || 0;
-        if (serverScore < itemPrice) {
+        if (user  && user?.score < itemPrice) {
             alert("Not enough money!");
             return;
         }

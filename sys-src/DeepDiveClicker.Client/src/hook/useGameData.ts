@@ -38,7 +38,7 @@ export const useGameData = () => {
       console.error('Purchase failed:', error);
       throw error;
     }
-  }, [user?.name, fetchShopData]);
+  }, [user?.score, fetchShopData]);
 
   useEffect(() => {
     fetchShopData();

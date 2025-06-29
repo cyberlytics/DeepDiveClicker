@@ -18,7 +18,7 @@ export const useScoreSync = (score: number) => {
       }
     };
 
-    const timeoutId = setTimeout(syncScore, 1000); // Debounce 1 seconds
+    const timeoutId = setTimeout(syncScore, 500); // Debounce 1 seconds
     return () => clearTimeout(timeoutId);
-  }, [score, user?.name]);
+  }, [score]);
 };
