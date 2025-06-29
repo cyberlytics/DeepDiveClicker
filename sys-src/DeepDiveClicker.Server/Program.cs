@@ -14,26 +14,26 @@ internal class Program
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllers().AddJsonOptions(o =>
-    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        // Add services to the container.
+        builder.Services.AddControllers().AddJsonOptions(o =>
+            o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// CORS Configuration - Single, comprehensive setup
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowReactApp", policy =>
-    {
-        policy.WithOrigins(
-                "http://localhost:3000",
-                "http://localhost:5173",
-                "http://localhost:56336",
-                "http://localhost:56337",
-                "http://localhost:58988"
-              )
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
+        // CORS Configuration - Single, comprehensive setup
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("AllowReactApp", policy =>
+            {
+                policy.WithOrigins(
+                        "http://localhost:3000",
+                        "http://localhost:5173",
+                        "http://localhost:56336",
+                        "http://localhost:56337",
+                        "http://localhost:58988"
+                      )
+                      .AllowAnyHeader()
+                      .AllowAnyMethod();
+            });
+        });
 
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         builder.Services.AddEndpointsApiExplorer();
@@ -48,32 +48,32 @@ builder.Services.AddCors(options =>
 
         // fills the database with dummy data, if configured in appsettings.json
         using (var scope = app.Services.CreateScope())
-            FillDatabase(scope.ServiceProvider.GetRequiredService<DataContext>(), builder.Configuration);
-// Database seeding
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    var context = services.GetRequiredService<DataContext>();
-}
+            FillDatabase(scope.ServiceProvider.GetRequiredService<DataContext>(), builder.Configuration, scope.ServiceProvider.GetRequiredService<IAuthenticatorService>());
+        // Database seeding
+        using (var scope = app.Services.CreateScope())
+        {
+            var services = scope.ServiceProvider;
+            var context = services.GetRequiredService<DataContext>();
+        }
 
-// Configure the HTTP request pipeline
-app.UseDefaultFiles();
-app.UseStaticFiles();
+        // Configure the HTTP request pipeline
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseSwagger();
+            app.UseSwaggerUI();
+        }
 
-// Apply CORS policy - Single call
-app.UseCors("AllowReactApp");
+        // Apply CORS policy - Single call
+        app.UseCors("AllowReactApp");
 
-app.UseHttpsRedirection();
-app.UseAuthorization();
+        app.UseHttpsRedirection();
+        app.UseAuthorization();
 
-app.MapControllers();
-app.MapFallbackToFile("/index.html");
+        app.MapControllers();
+        app.MapFallbackToFile("/index.html");
 
         app.Run();
     }
@@ -95,7 +95,7 @@ app.MapFallbackToFile("/index.html");
     /// </summary>
     /// <param name="context">The datacontext.</param>
     /// <param name="config">The configuration of the builder.</param>
-    private static void FillDatabase(DataContext context, IConfiguration config)
+    private static void FillDatabase(DataContext context, IConfiguration config, IAuthenticatorService authService)
     {
         IConfigurationSection startupSection = config.GetSection("StartupOptions");
         bool fillDummyData = bool.Parse(startupSection["FillDummyData"]);
@@ -106,16 +106,19 @@ app.MapFallbackToFile("/index.html");
                 new()
                 {
                     Name = "Tick",
+                    Password = authService.Encrypt("123456789"),
                     Score = 10000,
                 },
                 new()
                 {
                     Name = "Trick",
+                    Password = authService.Encrypt("123456789"),
                     Score = 100000,
                 },
                 new()
                 {
                     Name = "Track",
+                    Password = authService.Encrypt("123456789"),
                     Score = 1000000,
                 });
 
