@@ -1,5 +1,5 @@
 import { API_CONFIG } from "../api.config";
-import type { AuthResponse, LoginCredentials, UpdateUserRequest } from "../type/Auth";
+import type { AuthResponse, LoginCredentials, LoginResponse, UpdateUserRequest } from "../type/Auth";
 import type { User } from "../type/User";
 
 export class AuthService {
@@ -56,53 +56,48 @@ export class AuthService {
     /**
       * Mock API: Login user with username and email
       */
-    static async login(credentials: LoginCredentials): Promise<AuthResponse> {
+    static async login(credentials: LoginCredentials): Promise<LoginResponse> {
+        const { username, email } = credentials;
+
+        // Validate input
+        if (!username.trim() || !email.trim()) {
+            return {
+                success: false,
+                error: 'Username and email are required'
+            };
+        }
 
         try {
-            const { username, email } = credentials;
-
-            // Validate input
-            if (!username.trim() || !email.trim()) {
-                return {
-                    success: false,
-                    error: 'Username and email are required'
-                };
-            }
-
-            // Get existing users database
-            const usersDb = this.getMockUsersDatabase();
-
-            // Check if user exists or create new one
-            let user = usersDb[email];
-            const currentTime = new Date().toISOString();
-
-            if (user) {
-                // Update existing user
-                user = {
-                    ...user,
-                    username, // Allow username updates
-                    lastLoginAt: currentTime
-                };
-            } else {
-                // Create new user with default upgrades
-                user = {
-                    id: email,
+            const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.LOGIN}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
                     username,
                     email,
-                    highScore: 0,
-                    currentScore: 0,
-                    upgrades: [],
-                    createdAt: currentTime,
-                    lastLoginAt: currentTime
+                    password: "123456789"
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                return {
+                    success: false,
+                    error: errorData.message || 'Login failed'
                 };
             }
 
-            // Save user to mock database
-            usersDb[email] = user;
-            this.saveMockUsersDatabase(usersDb);
+            const data = await response.json();
 
-            // Generate token and save session
-            const token = this.generateToken();
+            // Assuming backend returns { user, token }
+            const { token, user } = data;
+
+            if(user.email === null) {
+                user.email = credentials.email;
+            }
+
+            // Save to localStorage
             localStorage.setItem(this.TOKEN_KEY, token);
             localStorage.setItem(this.USER_KEY, JSON.stringify(user));
 
@@ -179,9 +174,9 @@ export class AuthService {
                 ...currentUser,
                 ...updates,
                 // Only update high score if it's higher
-                highScore: updates.highScore !== undefined
-                    ? Math.max(currentUser.highScore, updates.highScore)
-                    : currentUser.highScore
+                score: updates.highScore !== undefined
+                    ? Math.max(currentUser.score, updates.highScore)
+                    : currentUser.score
             };
 
             // Save to mock database
@@ -220,7 +215,7 @@ export class AuthService {
             }
 
             const currentUser: User = JSON.parse(userStr);
-            const upgrade = currentUser.upgrades.find(u => u.id === upgradeId);
+            const upgrade = currentUser.items.find(u => u.id === upgradeId);
 
             if (!upgrade) {
                 return { success: false, error: 'Upgrade not found' };
@@ -235,15 +230,15 @@ export class AuthService {
             totalCost = Math.floor(totalCost);
 
             // Check if user can afford it
-            if (currentUser.currentScore < totalCost) {
+            if (currentUser.score < totalCost) {
                 return { success: false, error: 'Insufficient funds' };
             }
 
             // Update user data
             const updatedUser: User = {
                 ...currentUser,
-                currentScore: currentUser.currentScore - totalCost,
-                upgrades: currentUser.upgrades.map(u =>
+                score: currentUser.score - totalCost,
+                items: currentUser.items.map(u =>
                     u.id === upgradeId
                         ? { ...u, level: u.level + amount }
                         : u
@@ -382,7 +377,7 @@ export class AuthService {
             if (!userStr) return false;
 
             const user: User = JSON.parse(userStr);
-            user.currentScore += amount;
+            user.score += amount;
 
             // Update session and database
             localStorage.setItem(this.USER_KEY, JSON.stringify(user));
@@ -390,7 +385,7 @@ export class AuthService {
             usersDb[user.email] = user;
             this.saveMockUsersDatabase(usersDb);
 
-            console.log(`Added ${amount} money to ${user.username}`);
+            console.log(`Added ${amount} money to ${user.name}`);
             return true;
         } catch (error) {
             console.error('Failed to add mock money:', error);
