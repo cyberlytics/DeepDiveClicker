@@ -1,6 +1,6 @@
 ﻿# How to Entity Framework
 ## Install dotnet entity framework utility
-execute `**dotnet tool install --global dotnet-ef --version 9.***`
+execute `dotnet tool install --global dotnet-ef --version 9.*`
 
 ## Preperations PostgreSQL
 - Install PostgreSQL

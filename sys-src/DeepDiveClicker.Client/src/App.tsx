@@ -1,16 +1,14 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import './App.css';
 import Ocean from './component/Ocean';
 import Fish from './component/Fish';
 import type { FishType } from './type/Fish';
 import { FishSpawner } from './service/fishSpawner';
-import { API_CONFIG } from './api.config';
 import { useAuth } from './context/AuthContextType';
 import Shop from './component/Shop';
 import type { ShopItem } from './component/Shop';
 import {
     PIXELS_PER_METER,
-    SCORE_SYNC_INTERVAL_MS,
     PASSIVE_INCOME_INTERVAL_MS,
     FISH_SPAWN_INTERVAL_MS,
     RECENT_CATCH_DISPLAY_MS,

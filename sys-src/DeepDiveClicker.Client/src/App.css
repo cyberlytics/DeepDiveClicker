@@ -25,7 +25,7 @@
 }
 
 .logout-button {
-    position: absolute;
+    position: fixed;
     top: 30px;
     left: 220px;
     padding: 8px 16px;
